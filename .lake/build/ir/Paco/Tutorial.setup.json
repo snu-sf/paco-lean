@@ -1,0 +1,15 @@
+{"plugins": [],
+ "package": "paco",
+ "options": {},
+ "name": "Paco.Tutorial",
+ "isModule": false,
+ "importArts":
+ {"Paco.Tactic":
+  ["/home/ppln/workspace/paco-to-lean/paco-lean/.lake/build/lib/lean/Paco/Tactic.olean"],
+  "Paco.Paco2":
+  ["/home/ppln/workspace/paco-to-lean/paco-lean/.lake/build/lib/lean/Paco/Paco2.olean"],
+  "Paco.Paco":
+  ["/home/ppln/workspace/paco-to-lean/paco-lean/.lake/build/lib/lean/Paco/Paco.olean"],
+  "Paco.Notation":
+  ["/home/ppln/workspace/paco-to-lean/paco-lean/.lake/build/lib/lean/Paco/Notation.olean"]},
+ "dynlibs": []}

@@ -1,0 +1,13 @@
+{"plugins": [],
+ "package": "paco",
+ "options": {},
+ "name": "Paco.Gpaco2",
+ "isModule": false,
+ "importArts":
+ {"Paco.Paco2":
+  ["/home/ppln/workspace/paco-to-lean/paco-lean/.lake/build/lib/lean/Paco/Paco2.olean"],
+  "Paco.Paco":
+  ["/home/ppln/workspace/paco-to-lean/paco-lean/.lake/build/lib/lean/Paco/Paco.olean"],
+  "Paco.Notation":
+  ["/home/ppln/workspace/paco-to-lean/paco-lean/.lake/build/lib/lean/Paco/Notation.olean"]},
+ "dynlibs": []}

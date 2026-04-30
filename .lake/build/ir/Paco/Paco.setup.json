@@ -1,0 +1,9 @@
+{"plugins": [],
+ "package": "paco",
+ "options": {},
+ "name": "Paco.Paco",
+ "isModule": false,
+ "importArts":
+ {"Paco.Notation":
+  ["/home/ppln/workspace/paco-to-lean/paco-lean/.lake/build/lib/lean/Paco/Notation.olean"]},
+ "dynlibs": []}

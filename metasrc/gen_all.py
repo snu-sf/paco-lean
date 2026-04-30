@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+
+from leanlib import header
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("max_arity", type=int)
+    parser.add_argument("--kind", choices=["paco", "gpaco"], required=True)
+    parser.add_argument(
+        "--generated-from",
+        type=int,
+        default=3,
+        help="first arity generated as a numbered module; arities 1/2 are hand-written",
+    )
+    args = parser.parse_args()
+    if args.max_arity < 2:
+        raise SystemExit("Lean Paco aggregate generation expects max_arity >= 2")
+    if args.generated_from < 3:
+        raise SystemExit("--generated-from must be >= 3 for the current Lean layout")
+
+    imports: list[str]
+    if args.kind == "paco":
+        imports = ["Paco.Paco", "Paco.Paco2"]
+        prefix = "Paco"
+    else:
+        imports = ["Paco.Gpaco2"]
+        prefix = "Gpaco"
+    imports.extend(f"Paco.{prefix}{n}" for n in range(args.generated_from, args.max_arity + 1))
+
+    print(header())
+    for imp in imports:
+        print(f"import {imp}")
+    print("\nset_option linter.unusedVariables false")
+
+
+if __name__ == "__main__":
+    main()

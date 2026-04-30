@@ -1,0 +1,31 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["8e6710502af7a48b.olean"],
+  "m": false,
+  "i": "de66f68a0c42d8ed.ilean",
+  "c": "7ecea68d1dd5e782.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/home/ppln/workspace/paco-to-lean/paco-lean/.lake/build/lib/lean /home/ppln/.elan/toolchains/leanprover--lean4---v4.30.0-rc2/bin/lean /home/ppln/workspace/paco-to-lean/paco-lean/Paco/Notation.lean -o /home/ppln/workspace/paco-to-lean/paco-lean/.lake/build/lib/lean/Paco/Notation.olean -i /home/ppln/workspace/paco-to-lean/paco-lean/.lake/build/lib/lean/Paco/Notation.ilean -c /home/ppln/workspace/paco-to-lean/paco-lean/.lake/build/ir/Paco/Notation.c --setup /home/ppln/workspace/paco-to-lean/paco-lean/.lake/build/ir/Paco/Notation.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["Paco.Notation:deps",
+   [["deps",
+     [["paco/Paco:extraDep", [["@paco:extraDep", "00000000000006bb"]]],
+      ["imports", "00000000000006bb"]]],
+    ["libs",
+     [["import dynlibs", "00000000000006bb"],
+      ["package external libraries", "00000000000006bb"],
+      ["module dynlibs", "00000000000006bb"],
+      ["module plugins", "00000000000006bb"]]]]],
+  ["Lean 4.30.0, commit 3dc1a088b6d2d8eafe25a7cd7ec7b58d731bd7cc",
+   "2c8d2623007dfc36"],
+  ["/home/ppln/workspace/paco-to-lean/paco-lean/Paco/Notation.lean",
+   "ac84654f4afeacd6"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: Paco.Notation", "c212ff4d2f2a4127"],
+  ["Package.id?: (some paco)", "385d6a9a8f4aebb3"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "9b1a61c36bbed302"}
