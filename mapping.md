@@ -123,6 +123,7 @@ From `paco2.v` to `Paco/Paco2.lean`:
 | `paco2_fold` | `paco2_fold` |
 | `_paco2_unfold` | `paco2_unfold'` |
 | `paco2_unfold` | `paco2_unfold` |
+| `paco2_inst` | `Paco.paco2Inst` (instance for `PacoClass`, in `Paco/Tactic.lean`) |
 
 ## Tactics
 
@@ -141,11 +142,26 @@ From `pacotac.v` / `pacotac_internal.v` to `Paco/Tactic.lean`:
 | `pfold_reverse` | `pfold_reverse` |
 | `pstep_reverse` | `pstep_reverse` |
 | `punfold_reverse H` | `punfold_reverse H` |
-| `pcofix2 CIH using lemma with r` | lightweight `pcofix2 CIH` |
+| `pcofix CIH using lemma with r` | `pcofix CIH [with r]`, plus arity-fixed `pcofix1 CIH [with r]` and `pcofix2 CIH [with r]` |
 
-Lean `pcofix2` is currently narrower than Rocq's Ltac: it expects an
-inclusion-shaped goal such as `l <2== paco2 gf r`, applies `paco2_acc`, and
-introduces the coinduction hypothesis name.
+`pacotac.v` is also home to Rocq's `paco_class` typeclass (the
+`pacoacc`/`pacomult`/`pacofold`/`pacounfold` bundle that drives the
+above Ltac dispatch).  In Lean it is `Paco.PacoClass`, with instances
+`Paco.pacoInst` (arity 1) and `Paco.paco2Inst` (arity 2) defined in
+`Paco/Tactic.lean`.
+
+The high-level tactics (`pfold`, `pmult`, `punfold`, `pcofix`, …) in
+the Lean port currently dispatch via `first | … paco2_… | … paco_…`
+rather than going through `PacoClass`, mirroring the Rocq Ltac's effect
+without paying typeclass-search cost.  `PacoClass` is provided so that
+clients can extend the surface uniformly (e.g. arity-3+ instances) and
+to keep API parity with Rocq.
+
+`pcofix CIH` tries `pcofix2` first, then `pcofix1`.  Each of the three
+forms also accepts `with r` to name the introduced relation parameter.
+The `using lem` clause from Rocq's `pcofix CIH using lem with r` is not
+yet ported as a standalone modifier; for arity 1/2 the dispatched
+defaults are sufficient.
 
 ## Generalized Paco Arity 2
 
@@ -282,8 +298,17 @@ the mutual unary encoding without relying on a separate coinductive feature.
 ## Not Yet Ported
 
 - Arity `3+` relation utilities and `pacoN` files.
-- Full Rocq `paco_class` tactic-instance mechanism.
-- Full context-generalizing Rocq `pcofix` behavior.
+- Full context-generalizing Rocq `pcofix` behavior (Rocq's `cofix`-style
+  hypothesis revert/intro juggling and the `using lem` modifier).  The Lean
+  `pcofix` covers `<n=`-shaped goals via `paco{1,2}_acc` dispatch.
 - Remaining `gpaco2.v` proofs for declarations marked statement-only.
 - `gpacoN` for arities other than 2 and additional examples beyond the core
   tutorial validation.
+
+## Already Ported (delta vs. earlier audits)
+
+- `paco_class` typeclass + `paco{1,2}_inst` Global Instances (now
+  `Paco.PacoClass`, `Paco.pacoInst`, `Paco.paco2Inst` in
+  `Paco/Tactic.lean`).
+- `pcofix` is no longer arity-2-only: `pcofix1 CIH`, `pcofix2 CIH`,
+  unified `pcofix CIH`, plus `with r` forms for each.
