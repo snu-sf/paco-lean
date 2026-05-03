@@ -1,5 +1,9 @@
 # Arity-2 Rocq → Lean Verification Report
 
+Status note: this audit has been updated after the arity-2 finalization pass.
+`mapping.md` is the source-of-truth mapping, and `FUTURE_WORK.md` tracks work
+outside the finalized arity-2 scope.
+
 This audit compares each Rocq source file in `paco-rocq/src/` (those that
 participate in the arity-2 surface, per `mapping.md`) against the
 corresponding Lean module in `paco-lean/Paco/`. Scope is limited to
@@ -90,11 +94,8 @@ definitionally identical and a separate version would be redundant.
 | `_paco2_fold`, `paco2_fold` | `paco2_fold'`, `paco2_fold` | ✓ |
 | `_paco2_unfold`, `paco2_unfold` | `paco2_unfold'`, `paco2_unfold` | ✓ |
 
-**Not ported** (per `mapping.md` "Not Yet Ported"):
-- `paco2_inst : paco_class …` — the Rocq `Global Instance` registering
-  `paco2_acc/_mult/_fold/_unfold` for the `paco_class` typeclass that
-  drives the `pcofix`/`pfold`/`punfold` Ltac. The mapping notes "Full
-  Rocq paco_class tactic-instance mechanism" is not yet ported.
+`paco2_inst : paco_class …` is represented by `Paco.paco2Inst`, the
+`PacoClass` instance in `Paco/Tactic.lean`.
 
 ---
 
@@ -109,13 +110,14 @@ definitionally identical and a separate version would be redundant.
 | `pdestruct H`, `pinversion H` | same | ✓ |
 | `pmonauto` | `pmonauto` | ✓ |
 | `pfold_reverse`, `pstep_reverse` | same | ✓ |
-| `pcofix CIH using lemma with r` | lightweight `pcofix2 CIH` | ✓ (per mapping — narrower) |
+| `pcofix CIH using lemma with r` | `pcofix CIH [with r]`, plus `pcofix1`/`pcofix2` | ✓ (per mapping — narrower) |
 
-The `pacotac_internal.v` boilerplate (`paco_class`, `under_forall`,
-`_paco_mark*`, `paco_revert_hyp`, the SIGn helper sections, etc.) is
-*not* ported as a typeclass framework; instead the Lean tactics dispatch
-directly via `first | apply Paco.paco2_… | apply Paco.paco_…`. This is
-the deliberate trade-off documented in `mapping.md`.
+The `paco_class` bundle is represented by `PacoClass` with arity-1 and arity-2
+instances. The high-level tactics still dispatch directly via
+`first | apply Paco.paco2_… | apply Paco.paco_…`; this keeps the common tactic
+path simple while preserving the parity hook for clients. Rocq-specific context
+plumbing such as `under_forall`, `_paco_mark*`, and `paco_revert_hyp` remains
+outside the Lean arity-2 scope.
 
 ---
 
@@ -170,30 +172,22 @@ mapping ("aggregate export of current arity-2 `Gpaco2`").
 
 | Rocq Ltac | Lean tactic | OK |
 |---|---|---|
+| `ginit` | `ginit` | ✓ |
 | `gbase` | `gbase` | ✓ |
 | `gclo` | `gclo` | ✓ |
 | `grclo` | `grclo` | ✓ |
 | `gstep` | `gstep` | ✓ |
 | `gfinal` | `gfinal` | ✓ |
 | `gunfold H` | `gunfold H` | ✓ |
+| `gunfoldbot H` | `gunfoldbot H` | ✓ |
 | `gupaco` | `gupaco` | ✓ |
+| `gpaco` | `gpaco` | ✓ |
 | `guclo H` | `guclo H` | ✓ |
-| `gcofix CIH with r` | lightweight `gcofix2 CIH` | ✓ (per mapping) |
-| `ginit` | **NOT PORTED** | mapping says "depends on …" |
-| `gunfoldbot` | **NOT PORTED** | mapping says "depends on …" |
-| `gpaco` (tactic) | **NOT PORTED** | mapping says "depends on …" |
-| `glecpn` | **NOT PORTED** | mapping says "depends on …" |
+| `glecpn` | `glecpn` | ✓ |
+| `gcofix CIH with r` | `gcofix CIH [with r]`, plus `gcofix2 CIH [with r]` | ✓ |
 
 Lean has two extra helper tactics not in Rocq (`gupaco_mon`, `gpaco_mon`)
 that are convenience wrappers around the corresponding lemmas.
-
-**Note on the four missing tactics**: `mapping.md` claims they "depend on
-later `gpaco2.v` lemmas or companion theory that is not yet fully
-ported." That note now appears slightly stale: `gpaco2_init`,
-`gpaco2_unfold_bot`, `gpaco2_gpaco`, and `cpn2_uclo` are all present in
-`Gpaco2.lean`. So the underlying lemmas exist; the tactic wrappers
-themselves simply have not been written yet. (This is a wrapper gap, not
-a theorem gap.)
 
 ---
 
@@ -232,21 +226,19 @@ These are pedagogical contrasts in the Rocq tutorial that don't use
 
 ## Summary
 
-The arity-2 Lean port is **complete with respect to `mapping.md`**. The
-gaps that exist are all explicitly acknowledged in `mapping.md`:
+The arity-2 Lean port is **complete with respect to `mapping.md`**. Remaining
+items are outside the arity-2 scope and are tracked in `FUTURE_WORK.md`:
 
-1. `paco2_inst` (the `paco_class` Global Instance) — part of the
-   typeclass-driven Rocq tactic dispatch that has no Lean analogue yet.
-2. `pcofix`'s general form (`pcofix CIH using lemma with r`) — Lean has
-   the narrower `pcofix2 CIH` and `gcofix2 CIH`.
+1. Full all-arity parity (`paco0`, `gpaco0`, `gpaco1`, and arities `3..14`).
+2. `pcofix`/`gcofix`'s full Rocq context-generalizing form, including the
+   `using lemma` modifier. Lean has the arity-1/2 and arity-2 accumulation
+   wrappers used by the current port.
 3. `pacotac_internal.v`'s SIGn auxiliary lemmas above arity 2
    (`uncurry_adjoint*_2` and friends) — not exposed in the mapping; the
    Lean port inlines what it needs at use sites.
-4. `gpacotac.v` tactics `ginit`, `gunfoldbot`, `gpaco`, `glecpn` — wrapper
-   gap. The underlying lemmas (`gpaco2_init`, `gpaco2_unfold_bot`,
-   `gpaco2_gpaco`, `cpn2_uclo`) are present in `Paco/Gpaco2.lean`.
-5. The Rocq `Hint`/`Resolve` databases for `paco` and `core` — replaced
+4. The Rocq `Hint`/`Resolve` databases for `paco` and `core` — replaced
    in Lean by `pmonauto` and `solve_by_elim` invocations.
+5. Additional upstream examples beyond the core tutorial validation.
 
 All other theorems and definitions named in the arity-2 mapping are
 present in `paco-lean/Paco/`, with no `sorry` or `Admitted` markers.
