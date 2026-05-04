@@ -12,7 +12,7 @@ inductive rclo2 {α : Sort u} {β : α → Sort v}
 
 theorem rclo2_mon_gen {α : Sort u} {β : α → Sort v}
     {clo clo' : Rel2 β → Rel2 β} {r r' : Rel2 β} {x : α} {y : β x}
-    (h : rclo2 clo r x y) (leclo : clo <3= clo') (ler : r <2= r') :
+    (h : rclo2 clo r x y) (leclo : LeTrans2 clo clo') (ler : r <2= r') :
     rclo2 clo' r' x y := by
   induction h with
   | base h => exact rclo2.base (ler _ _ h)
@@ -322,7 +322,7 @@ theorem gpaco2_gupaco {α : Sort u} {β : α → Sort v}
 
 theorem gpaco2_uclo {α : Sort u} {β : α → Sort v}
     (gf uclo clo : Rel2 β → Rel2 β) (gf_mon : Monotone2 gf) (r rg : Rel2 β)
-    (leclo : uclo <3= gupaco2 gf clo) :
+    (leclo : LeTrans2 uclo (gupaco2 gf clo)) :
     uclo (gpaco2 gf clo r rg) <2= gpaco2 gf clo r rg := by
   intro x y h
   exact gpaco2_gupaco gf clo gf_mon r rg x y (leclo (gpaco2 gf clo r rg) x y h)
@@ -331,7 +331,7 @@ theorem gpaco2_mon_gen {α : Sort u} {β : α → Sort v}
     {gf gf' clo clo' : Rel2 β → Rel2 β} {r r' rg rg' : Rel2 β}
     {x : α} {y : β x}
     (h : gpaco2 gf clo r rg x y) (gf_mon : Monotone2 gf)
-    (legf : gf <3= gf') (leclo : clo <3= clo')
+    (legf : LeTrans2 gf gf') (leclo : LeTrans2 clo clo')
     (ler : r <2= r') (lerg : rg <2= rg') :
     gpaco2 gf' clo' r' rg' x y := by
   cases h with
@@ -358,7 +358,7 @@ theorem gpaco2_mon_bot {α : Sort u} {β : α → Sort v}
     {gf gf' clo clo' : Rel2 β → Rel2 β} {r' rg' : Rel2 β}
     {x : α} {y : β x}
     (h : gpaco2 gf clo Bot2 Bot2 x y) (gf_mon : Monotone2 gf)
-    (legf : gf <3= gf') (leclo : clo <3= clo') :
+    (legf : LeTrans2 gf gf') (leclo : LeTrans2 clo clo') :
     gpaco2 gf' clo' r' rg' x y :=
   gpaco2_mon_gen h gf_mon legf leclo
     (fun _ _ hbot => False.elim hbot)
@@ -368,7 +368,7 @@ theorem gupaco2_mon_gen {α : Sort u} {β : α → Sort v}
     {gf gf' clo clo' : Rel2 β → Rel2 β} {r r' : Rel2 β}
     {x : α} {y : β x}
     (h : gupaco2 gf clo r x y) (gf_mon : Monotone2 gf)
-    (legf : gf <3= gf') (leclo : clo <3= clo') (ler : r <2= r') :
+    (legf : LeTrans2 gf gf') (leclo : LeTrans2 clo clo') (ler : r <2= r') :
     gupaco2 gf' clo' r' x y :=
   gpaco2_mon_gen h gf_mon legf leclo ler ler
 
@@ -585,13 +585,13 @@ theorem wcompat2_compat {α : Sort u} {β : α → Sort v}
 theorem wcompat2_union {α : Sort u} {β : α → Sort v}
     (gf clo₁ clo₂ : Rel2 β → Rel2 β) (gf_mon : Monotone2 gf)
     (wcom₁ : wcompatible2 gf clo₁) (wcom₂ : wcompatible2 gf clo₂) :
-    wcompatible2 gf (clo₁ ∪₃ clo₂) := by
+    wcompatible2 gf (UnionTrans2 clo₁ clo₂) := by
   constructor
   · exact monotone2_union clo₁ clo₂ wcom₁.wcompat2_mon wcom₂.wcompat2_mon
   · intro r x y h
     cases h with
     | inl h₁ =>
-        exact gf_mon x y (gupaco2 gf clo₁ r) (gupaco2 gf (clo₁ ∪₃ clo₂) r)
+        exact gf_mon x y (gupaco2 gf clo₁ r) (gupaco2 gf (UnionTrans2 clo₁ clo₂) r)
           (wcom₁.wcompat2_wcompat r x y h₁)
           (fun a b hg =>
             gupaco2_mon_gen hg gf_mon
@@ -599,7 +599,7 @@ theorem wcompat2_union {α : Sort u} {β : α → Sort v}
               (fun q c d hq => Or.inl hq)
               (fun _ _ hr => hr))
     | inr h₂ =>
-        exact gf_mon x y (gupaco2 gf clo₂ r) (gupaco2 gf (clo₁ ∪₃ clo₂) r)
+        exact gf_mon x y (gupaco2 gf clo₂ r) (gupaco2 gf (UnionTrans2 clo₁ clo₂) r)
           (wcom₂.wcompat2_wcompat r x y h₂)
           (fun a b hg =>
             gupaco2_mon_gen hg gf_mon
@@ -793,7 +793,7 @@ theorem cpn2_mon {α : Sort u} {β : α → Sort v}
 
 theorem cpn2_greatest {α : Sort u} {β : α → Sort v}
     (gf clo : Rel2 β → Rel2 β) (com : compatible2 gf clo) :
-    clo <3= cpn2 gf := by
+    LeTrans2 clo (cpn2 gf) := by
   intro r x y h
   exact cpn2.intro clo com h
 
@@ -815,7 +815,7 @@ theorem cpn2_wcompat {α : Sort u} {β : α → Sort v}
 
 theorem cpn2_gupaco {α : Sort u} {β : α → Sort v}
     (gf : Rel2 β → Rel2 β) (gf_mon : Monotone2 gf) :
-    gupaco2 gf (cpn2 gf) <3= cpn2 gf := by
+    LeTrans2 (gupaco2 gf (cpn2 gf)) (cpn2 gf) := by
   exact cpn2_greatest gf (gupaco2 gf (cpn2 gf))
     (wcompat2_compat gf (cpn2 gf) gf_mon (cpn2_wcompat gf gf_mon))
 
@@ -841,7 +841,7 @@ theorem cpn2_base {α : Sort u} {β : α → Sort v}
 
 theorem cpn2_clo {α : Sort u} {β : α → Sort v}
     (gf clo : Rel2 β → Rel2 β) (gf_mon : Monotone2 gf) (r : Rel2 β)
-    (le : clo <3= cpn2 gf) :
+    (le : LeTrans2 clo (cpn2 gf)) :
     clo (cpn2 gf r) <2= cpn2 gf r := by
   intro x y h
   exact cpn2_cpn gf gf_mon r x y (le (cpn2 gf r) x y h)
@@ -858,10 +858,10 @@ theorem cpn2_step {α : Sort u} {β : α → Sort v}
 theorem cpn2_uclo {α : Sort u} {β : α → Sort v}
     (gf uclo : Rel2 β → Rel2 β) (gf_mon : Monotone2 gf)
     (mon : Monotone2 uclo)
-    (wcom : ∀ r, uclo (gf r) <2= gf (gupaco2 gf (uclo ∪₃ cpn2 gf) r)) :
-    uclo <3= gupaco2 gf (cpn2 gf) := by
+    (wcom : ∀ r, uclo (gf r) <2= gf (gupaco2 gf (UnionTrans2 uclo (cpn2 gf)) r)) :
+    LeTrans2 uclo (gupaco2 gf (cpn2 gf)) := by
   intro r x y h
-  have wunion : wcompatible2 gf (uclo ∪₃ cpn2 gf) := by
+  have wunion : wcompatible2 gf (UnionTrans2 uclo (cpn2 gf)) := by
     constructor
     · exact monotone2_union uclo (cpn2 gf) mon (cpn2_mon gf)
     · intro q a b hq
@@ -869,13 +869,13 @@ theorem cpn2_uclo {α : Sort u} {β : α → Sort v}
       | inl hu =>
           exact wcom q a b hu
       | inr hc =>
-          exact gf_mon a b (cpn2 gf q) (gupaco2 gf (uclo ∪₃ cpn2 gf) q)
+          exact gf_mon a b (cpn2 gf q) (gupaco2 gf (UnionTrans2 uclo (cpn2 gf)) q)
             ((cpn2_compat gf gf_mon).compat2_compat q a b hc)
-            (fun c d hcp => gpaco2_clo gf (uclo ∪₃ cpn2 gf) q q c d (Or.inr hcp))
-  have com : compatible2 gf (gupaco2 gf (uclo ∪₃ cpn2 gf)) :=
-    wcompat2_compat gf (uclo ∪₃ cpn2 gf) gf_mon wunion
-  have hgup : gupaco2 gf (uclo ∪₃ cpn2 gf) r x y :=
-    gpaco2_clo gf (uclo ∪₃ cpn2 gf) r r x y (Or.inl h)
+            (fun c d hcp => gpaco2_clo gf (UnionTrans2 uclo (cpn2 gf)) q q c d (Or.inr hcp))
+  have com : compatible2 gf (gupaco2 gf (UnionTrans2 uclo (cpn2 gf))) :=
+    wcompat2_compat gf (UnionTrans2 uclo (cpn2 gf)) gf_mon wunion
+  have hgup : gupaco2 gf (UnionTrans2 uclo (cpn2 gf)) r x y :=
+    gpaco2_clo gf (UnionTrans2 uclo (cpn2 gf)) r r x y (Or.inl h)
   exact gpaco2_clo gf (cpn2 gf) r r x y (cpn2.intro _ com hgup)
 
 structure wrespectful2 {α : Sort u} {β : α → Sort v}
@@ -896,7 +896,7 @@ structure grespectful2 {α : Sort u} {β : α → Sort v}
   grespect2_respect :
     ∀ l r, l <2= r → l <2= gf r →
       clo l <2= rclo2 (cpn2 gf)
-        (gf (rclo2 (clo ∪₃ gupaco2 gf (cpn2 gf)) r))
+        (gf (rclo2 (UnionTrans2 clo (gupaco2 gf (cpn2 gf))) r))
 
 def gf'2 {α : Sort u} {β : α → Sort v}
     (gf : Rel2 β → Rel2 β) : Rel2 β → Rel2 β :=
@@ -971,8 +971,8 @@ theorem prespect2_compatible' {α : Sort u} {β : α → Sort v}
 theorem grespect2_compatible' {α : Sort u} {β : α → Sort v}
     (gf clo : Rel2 β → Rel2 β) (gf_mon : Monotone2 gf)
     (res : grespectful2 gf clo) :
-    compatible'2 gf (rclo2 (clo ∪₃ cpn2 gf)) := by
-  apply wrespect2_compatible' gf (clo ∪₃ cpn2 gf) gf_mon
+  compatible'2 gf (rclo2 (UnionTrans2 clo (cpn2 gf))) := by
+  apply wrespect2_compatible' gf (UnionTrans2 clo (cpn2 gf)) gf_mon
   constructor
   · intro x y r r' h le
     cases h with
@@ -987,14 +987,14 @@ theorem grespect2_compatible' {α : Sort u} {β : α → Sort v}
           rclo2_compat gf (cpn2 gf) gf_mon (cpn2_compat gf gf_mon)
         have hcompat :
             gf (rclo2 (cpn2 gf)
-              (rclo2 (clo ∪₃ gupaco2 gf (cpn2 gf)) r)) x y :=
+              (rclo2 (UnionTrans2 clo (gupaco2 gf (cpn2 gf))) r)) x y :=
           compat_cpn.compat2_compat
-            (rclo2 (clo ∪₃ gupaco2 gf (cpn2 gf)) r) x y hres
+            (rclo2 (UnionTrans2 clo (gupaco2 gf (cpn2 gf))) r) x y hres
         exact gf_mon x y
-          (rclo2 (cpn2 gf) (rclo2 (clo ∪₃ gupaco2 gf (cpn2 gf)) r))
-          (rclo2 (clo ∪₃ cpn2 gf) r) hcompat
+          (rclo2 (cpn2 gf) (rclo2 (UnionTrans2 clo (gupaco2 gf (cpn2 gf))) r))
+          (rclo2 (UnionTrans2 clo (cpn2 gf)) r) hcompat
           (fun a b hz =>
-            rclo2_clo (clo ∪₃ cpn2 gf) r a b
+            rclo2_clo (UnionTrans2 clo (cpn2 gf)) r a b
               (Or.inr
                 (cpn2.intro (rclo2 (cpn2 gf)) compat_cpn
                   (rclo2_mon (clo := cpn2 gf) _ _ _ _ hz
@@ -1013,7 +1013,7 @@ theorem grespect2_compatible' {α : Sort u} {β : α → Sort v}
         have hcompat : gf (rclo2 (cpn2 gf) r) x y :=
           compat_cpn.compat2_compat r x y
             (rclo2_clo_base (cpn2 gf) (gf r) x y hcpn_gf)
-        exact gf_mon x y (rclo2 (cpn2 gf) r) (rclo2 (clo ∪₃ cpn2 gf) r)
+        exact gf_mon x y (rclo2 (cpn2 gf) r) (rclo2 (UnionTrans2 clo (cpn2 gf)) r)
           hcompat
           (fun a b hz =>
             rclo2_mon_gen hz
@@ -1034,11 +1034,11 @@ theorem compat2_compatible' {α : Sort u} {β : α → Sort v}
 theorem compatible'2_companion {α : Sort u} {β : α → Sort v}
     (gf clo : Rel2 β → Rel2 β) (gf_mon : Monotone2 gf)
     (res : compatible'2 gf clo) :
-    clo <3= cpn2 gf := by
+    LeTrans2 clo (cpn2 gf) := by
   have gf'_mon : Monotone2 (gf'2 gf) := by
     intro x y r r' h le
     exact ⟨le x y h.1, gf_mon x y r r' h.2 le⟩
-  have clo_le_cpn' : clo <3= cpn2 (gf'2 gf) :=
+  have clo_le_cpn' : LeTrans2 clo (cpn2 (gf'2 gf)) :=
     cpn2_greatest (gf'2 gf) clo res
   have cpn'_compat_gf : compatible2 gf (cpn2 (gf'2 gf)) := by
     constructor
@@ -1072,7 +1072,7 @@ theorem compatible'2_companion {α : Sort u} {β : α → Sort v}
 theorem wrespect2_companion {α : Sort u} {β : α → Sort v}
     (gf clo : Rel2 β → Rel2 β) (gf_mon : Monotone2 gf)
     (res : wrespectful2 gf clo) :
-    clo <3= cpn2 gf := by
+    LeTrans2 clo (cpn2 gf) := by
   intro r x y h
   exact compatible'2_companion gf (rclo2 clo) gf_mon
     (wrespect2_compatible' gf clo gf_mon res) r x y
@@ -1081,7 +1081,7 @@ theorem wrespect2_companion {α : Sort u} {β : α → Sort v}
 theorem prespect2_companion {α : Sort u} {β : α → Sort v}
     (gf clo : Rel2 β → Rel2 β) (gf_mon : Monotone2 gf)
     (res : prespectful2 gf clo) :
-    clo <3= cpn2 gf := by
+    LeTrans2 clo (cpn2 gf) := by
   intro r x y h
   exact compatible'2_companion gf (fun q => upaco2 gf (q ∪₂ clo q)) gf_mon
     (prespect2_compatible' gf clo gf_mon res) r x y (Or.inr (Or.inr h))
@@ -1089,16 +1089,16 @@ theorem prespect2_companion {α : Sort u} {β : α → Sort v}
 theorem grespect2_companion {α : Sort u} {β : α → Sort v}
     (gf clo : Rel2 β → Rel2 β) (gf_mon : Monotone2 gf)
     (res : grespectful2 gf clo) :
-    clo <3= cpn2 gf := by
+    LeTrans2 clo (cpn2 gf) := by
   intro r x y h
-  exact compatible'2_companion gf (rclo2 (clo ∪₃ cpn2 gf)) gf_mon
+  exact compatible'2_companion gf (rclo2 (UnionTrans2 clo (cpn2 gf))) gf_mon
     (grespect2_compatible' gf clo gf_mon res) r x y
-    (rclo2_clo_base (clo ∪₃ cpn2 gf) r x y (Or.inl h))
+    (rclo2_clo_base (UnionTrans2 clo (cpn2 gf)) r x y (Or.inl h))
 
 theorem wrespect2_uclo {α : Sort u} {β : α → Sort v}
     (gf clo : Rel2 β → Rel2 β) (gf_mon : Monotone2 gf)
     (res : wrespectful2 gf clo) :
-    clo <3= gupaco2 gf (cpn2 gf) := by
+    LeTrans2 clo (gupaco2 gf (cpn2 gf)) := by
   intro r x y h
   exact gpaco2_clo gf (cpn2 gf) r r x y
     (wrespect2_companion gf clo gf_mon res r x y h)
@@ -1106,7 +1106,7 @@ theorem wrespect2_uclo {α : Sort u} {β : α → Sort v}
 theorem prespect2_uclo {α : Sort u} {β : α → Sort v}
     (gf clo : Rel2 β → Rel2 β) (gf_mon : Monotone2 gf)
     (res : prespectful2 gf clo) :
-    clo <3= gupaco2 gf (cpn2 gf) := by
+    LeTrans2 clo (gupaco2 gf (cpn2 gf)) := by
   intro r x y h
   exact gpaco2_clo gf (cpn2 gf) r r x y
     (prespect2_companion gf clo gf_mon res r x y h)
@@ -1114,7 +1114,7 @@ theorem prespect2_uclo {α : Sort u} {β : α → Sort v}
 theorem grespect2_uclo {α : Sort u} {β : α → Sort v}
     (gf clo : Rel2 β → Rel2 β) (gf_mon : Monotone2 gf)
     (res : grespectful2 gf clo) :
-    clo <3= gupaco2 gf (cpn2 gf) := by
+    LeTrans2 clo (gupaco2 gf (cpn2 gf)) := by
   intro r x y h
   exact gpaco2_clo gf (cpn2 gf) r r x y
     (grespect2_companion gf clo gf_mon res r x y h)

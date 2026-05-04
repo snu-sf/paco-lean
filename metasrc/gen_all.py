@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 from leanlib import header
 
@@ -16,6 +17,7 @@ def main() -> None:
         default=3,
         help="first arity generated as a numbered module; arities 1/2 are hand-written",
     )
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.max_arity < 2:
         raise SystemExit("Lean Paco aggregate generation expects max_arity >= 2")
@@ -24,17 +26,23 @@ def main() -> None:
 
     imports: list[str]
     if args.kind == "paco":
-        imports = ["Paco.Paco", "Paco.Paco2"]
+        imports = ["Paco.Paco0", "Paco.Paco1", "Paco.Paco2"]
         prefix = "Paco"
     else:
         imports = ["Paco.Gpaco2"]
         prefix = "Gpaco"
     imports.extend(f"Paco.{prefix}{n}" for n in range(args.generated_from, args.max_arity + 1))
 
-    print(header())
+    lines = [header().rstrip()]
     for imp in imports:
-        print(f"import {imp}")
-    print("\nset_option linter.unusedVariables false")
+        lines.append(f"import {imp}")
+    lines.append("")
+    lines.append("set_option linter.unusedVariables false")
+    out = "\n".join(lines) + "\n"
+    if args.out is None:
+        print(out, end="")
+    else:
+        args.out.write_text(out)
 
 
 if __name__ == "__main__":
