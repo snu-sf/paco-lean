@@ -38,6 +38,8 @@ the tutorial validation.
   relations or by reducing through existing Paco lemmas.
 - Avoid hand-proving the companion/respectful theory separately for every arity
   unless generation becomes clearly more expensive than direct proof.
+- Record the chosen proof-generation strategy in
+  `milestone-3-gpaco-core.md` before adding generated Gpaco arity files.
 
 ## Milestone 4: Gpaco Arity Layer
 

@@ -1,1 +1,17 @@
+# Lean / Lake build output
 /.lake/
+
+# Python generator caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editor / OS noise
+.DS_Store
+*.swp
+*~

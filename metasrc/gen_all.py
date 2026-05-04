@@ -29,7 +29,7 @@ def main() -> None:
         imports = ["Paco.Paco0", "Paco.Paco1", "Paco.Paco2"]
         prefix = "Paco"
     else:
-        imports = ["Paco.Gpaco2"]
+        imports = ["Paco.Gpaco0", "Paco.Gpaco1", "Paco.Gpaco2"]
         prefix = "Gpaco"
     imports.extend(f"Paco.{prefix}{n}" for n in range(args.generated_from, args.max_arity + 1))
 

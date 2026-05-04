@@ -1,35 +1,22 @@
 # Paco Lean Future Work
 
-This file tracks work intentionally outside the finalized arity-2 port. The
-current arity-2 Lean library (`Paco/Notation.lean`, `Paco/Paco.lean`,
-`Paco/Paco2.lean`, `Paco/Gpaco2.lean`, `Paco/Tactic.lean`,
-`Paco/GpacoTactic.lean`, `Paco/GpacoAll.lean`, and `Paco/Tutorial.lean`) is the
-validated hand-written scope.
+This file tracks work intentionally outside the proved Paco/Gpaco core. The
+current Lean core covers Paco and generalized Paco arities `0..14` and builds
+without `sorry`, `admit`, or custom `axiom`.
 
-## Full Arity Coverage
+## Core Arity Maintenance
 
-- Port/prove `paco0` and generalized paco arities `gpaco0` and `gpaco1`.
-- Generate and prove `Paco3.lean` through `Paco14.lean`.
-- Generate and prove `Gpaco3.lean` through `Gpaco14.lean`.
-- Decide the global notation story before exposing higher arities. The current
-  hand-written arity-2 port uses `<3=` for relation-transformer inclusion over
-  `Rel2`; generated arity-3 relations need a non-conflicting API.
+- Keep generated `PacoN.lean` and `GpacoN.lean` modules reproducible from
+  `metasrc/`.
+- Keep the named transformer-helper convention (`LeTransN`, `UnionTransN`,
+  `InterTransN`) rather than reusing relation notation for transformers.
 
-## Aggregate Modules
+## Generated Proof Maintenance
 
-- Add a full `Paco/PacoAll.lean` once all paco arities are available.
-- Expand `Paco/GpacoAll.lean` from the current arity-2 aggregate to the full
-  `gpaco0` through `gpaco14` aggregate.
-- Update top-level `Paco.lean` imports once full all-arity modules are proved.
-
-## Generated Proof Debt
-
-- Replace generated `by sorry` theorem bodies from `metasrc/gen_paco.py` and
-  `metasrc/gen_gpaco.py` with proofs.
 - Keep generated declaration names and statement shapes aligned with the
-  hand-written arity-2 API before investing in proof generation.
-- Add a generator validation target that builds generated files without
-  importing them into the main hand-written library until the proofs are ready.
+  hand-written arity-2 API.
+- Add a generator validation target that regenerates files and checks that the
+  generated output stays buildable.
 
 ## Tactic Parity Beyond Arity 2
 
@@ -54,8 +41,7 @@ validated hand-written scope.
 
 ## Examples And Compatibility
 
-- Port upstream `examples.v` and `example_upto.v` once the required arities and
-  generalized-paco wrappers are available.
+- Port upstream `examples.v` and `example_upto.v`.
 - Add small smoke tests for tactic wrappers as a separate test target if the
   project grows beyond the current tutorial validation.
 - Maintain `mapping.md` as the source-of-truth audit table whenever future
