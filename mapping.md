@@ -24,6 +24,8 @@ tracked in `FUTURE_WORK.md`.
 | `paco-rocq/src/gpacoall.v` | `paco-lean/Paco/GpacoAll.lean` |
 | `paco-rocq/src/gpacotac.v` | `paco-lean/Paco/GpacoTactic.lean` |
 | `paco-rocq/src/tutorial.v` | `paco-lean/Paco/Tutorial.lean` |
+| `paco-rocq/src/example_upto.v` | `paco-lean/Paco/ExampleUpto.lean` |
+| `paco-rocq/src/examples.v` | `paco-lean/Paco/Examples.lean` |
 | `paco-rocq/metasrc/*` | `paco-lean/metasrc/*` |
 
 ## Metasrc
@@ -299,14 +301,47 @@ by direct coalgebraic functions/state machines in Lean, so the validation still
 exercises `paco`, `paco2`, folding/unfolding, accumulation, multiplication, and
 the mutual unary encoding without relying on a separate coinductive feature.
 
+## Examples As Acceptance Tests
+
+From `example_upto.v` to `Paco/ExampleUpto.lean`:
+
+| Rocq | Lean |
+|---|---|
+| `stream`, `snil`, `scons` | `ExampleUpto.Stream`, `Stream.snil`, `Stream.scons` |
+| `concat` / `++` | `ExampleUpto.concat` |
+| `_sim`, `sim` | `ExampleUpto.SimGen`, `ExampleUpto.sim` |
+| `prefixC` | `ExampleUpto.PrefixC` |
+| `prefixC_spec` | `ExampleUpto.prefixC_spec` |
+| `sim_concat` | `ExampleUpto.sim_concat` |
+| `sim_concat_proper` | `ExampleUpto.sim_concat_proper` |
+
+From `examples.v` to `Paco/Examples.lean`:
+
+| Rocq | Lean |
+|---|---|
+| `stream`, `snil`, `scons` | `Examples.Stream`, `Stream.snil`, `Stream.scons` |
+| `seq_step`, `seq` | `Examples.SeqStep`, `Examples.seq` |
+| `seq_step_mono` | `Examples.seqStep_mon` |
+| `seq_refl`, `seq_symm` | `Examples.seq_refl`, `Examples.seq_symm` |
+| `seq_zero_l`, `seq_zero_r` | `Examples.seq_zero_l`, `Examples.seq_zero_r` |
+| `zeros_star`, `zeros_one`, `infzeros`, `nonzero` | `Examples.ZerosStar`, `Examples.ZerosOne`, `Examples.infzeros`, `Examples.Nonzero` |
+| `gseq_cons_or_nil`, `gseq_step`, `gseq` | `Examples.GseqConsOrNil`, `Examples.GseqStep`, `Examples.gseq` |
+| `pclearbot` tests | `Examples.pclearbot_test1`, `Examples.pclearbot_test2` |
+
+The Lean examples use an inductive finite `Stream`; this matches the existing
+choice to avoid adding native coinductive infrastructure in the Paco port.
+`Paco/Examples.lean` currently covers the core data, monotonicity lemmas, zero
+prefix facts, and basic `seq` lemmas. The longer Rocq theorem chain around
+`seq_implies_gseq`, `gseq_implies_seq`, `gseq_trans`, and `seq_trans` remains
+tracked in `FUTURE_WORK.md`.
+
 ## Not Yet Ported
 
 - Full context-generalizing Rocq `pcofix`/`gcofix` behavior (including the
   `using lem` modifier and Rocq's hypothesis revert/intro plumbing) is future
   work. The Lean tactics cover the direct accumulation forms for arities
   `0..14`.
-- Additional upstream examples beyond the core tutorial validation are future
-  work.
+- Full theorem coverage for the tail of `examples.v` is future work.
 
 See `FUTURE_WORK.md` for the complete follow-up list.
 

@@ -71,6 +71,9 @@ the tutorial validation.
 - Treat failures here as feedback on the generated APIs and tactics. The
   examples should validate that the Lean library feels like Paco, not work
   around missing automation too early.
+  Current status: `ExampleUpto.lean` is ported; `Examples.lean` covers the core
+  `seq`/zero-prefix/gseq data and basic lemmas, with the remaining long
+  transitivity chain tracked in `FUTURE_WORK.md`.
 
 ## Milestone 7: Final Validation
 

@@ -6,21 +6,21 @@ namespace Paco
 macro "ginit" : tactic =>
   `(tactic|
     first
-    | apply Paco.gpaco14_init <;> try pmonauto
-    | apply Paco.gpaco13_init <;> try pmonauto
-    | apply Paco.gpaco12_init <;> try pmonauto
-    | apply Paco.gpaco11_init <;> try pmonauto
-    | apply Paco.gpaco10_init <;> try pmonauto
-    | apply Paco.gpaco9_init <;> try pmonauto
-    | apply Paco.gpaco8_init <;> try pmonauto
-    | apply Paco.gpaco7_init <;> try pmonauto
-    | apply Paco.gpaco6_init <;> try pmonauto
-    | apply Paco.gpaco5_init <;> try pmonauto
-    | apply Paco.gpaco4_init <;> try pmonauto
-    | apply Paco.gpaco3_init <;> try pmonauto
-    | apply Paco.gpaco2_init <;> try pmonauto
-    | apply Paco.gpaco1_init <;> try pmonauto
-    | apply Paco.gpaco0_init <;> try pmonauto)
+    | apply Paco.gpaco14_init (clo := Paco.cpn14 _) <;> try pmonauto
+    | apply Paco.gpaco13_init (clo := Paco.cpn13 _) <;> try pmonauto
+    | apply Paco.gpaco12_init (clo := Paco.cpn12 _) <;> try pmonauto
+    | apply Paco.gpaco11_init (clo := Paco.cpn11 _) <;> try pmonauto
+    | apply Paco.gpaco10_init (clo := Paco.cpn10 _) <;> try pmonauto
+    | apply Paco.gpaco9_init (clo := Paco.cpn9 _) <;> try pmonauto
+    | apply Paco.gpaco8_init (clo := Paco.cpn8 _) <;> try pmonauto
+    | apply Paco.gpaco7_init (clo := Paco.cpn7 _) <;> try pmonauto
+    | apply Paco.gpaco6_init (clo := Paco.cpn6 _) <;> try pmonauto
+    | apply Paco.gpaco5_init (clo := Paco.cpn5 _) <;> try pmonauto
+    | apply Paco.gpaco4_init (clo := Paco.cpn4 _) <;> try pmonauto
+    | apply Paco.gpaco3_init (clo := Paco.cpn3 _) <;> try pmonauto
+    | apply Paco.gpaco2_init (clo := Paco.cpn2 _) <;> try pmonauto
+    | apply Paco.gpaco1_init (clo := Paco.cpn1 _) <;> try pmonauto
+    | apply Paco.gpaco0_init (clo := Paco.cpn0 _) <;> try pmonauto)
 
 macro "gbase" : tactic =>
   `(tactic|
