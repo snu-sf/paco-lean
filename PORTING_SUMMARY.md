@@ -72,7 +72,7 @@ notation, Paco arities, Gpaco arities, tactics, tutorial, and examples.
 | `gpaco` | `gpaco` |
 | `guclo H` | `guclo H` |
 | `glecpn` | `glecpn` |
-| `gcofix CIH with r` | `gcofix CIH [with r]`, plus `gcofix0` ... `gcofix14` |
+| `gcofix CIH with r` / `gcofix CIH using lem with r` | `gcofix CIH [with r]`, `gcofix CIH using lem [with r]`, plus `gcofix0` ... `gcofix14` |
 
 The Lean tactics dispatch directly over arities `14` down to `0` and use
 `pmonauto` for common monotonicity and compatibility side goals.
@@ -106,4 +106,5 @@ companion/uclo use, and the all-arity tactic wrappers.
   `pmonauto`, `solve_by_elim`, and tactic dispatch.
 - Full Rocq context-generalizing `pcofix`/`gcofix` plumbing is not part of the
   current port. The Lean version provides direct accumulation forms and
-  explicit `pcofix ... using ...` for supplied accumulation lemmas.
+  explicit `pcofix ... using ...` / `gcofix ... using ...` for supplied
+  accumulation lemmas.

@@ -32,6 +32,7 @@ This file tracks tasks that are intentionally outside that completed core.
 
 ### Milestone 4: `gcofix` Ergonomics
 
+- Status: implemented for explicit accumulation lemmas.
 - Improve generalized-Paco cofix setup for the same style of proof scripts.
 - Check the result against `ExampleUpto.lean` and small dedicated smoke tests.
 - Keep changes additive unless a concrete test shows that the theorem surface
