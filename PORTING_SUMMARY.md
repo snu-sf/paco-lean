@@ -1,0 +1,109 @@
+# Paco Lean Porting Summary
+
+This file is the high-level map from the local Rocq Paco library
+`paco-rocq/src` to the Lean port in `paco-lean`.
+
+The port currently covers Paco and generalized Paco arities `0..14`, plus the
+tutorial and example validation files. The shipped Lean modules build without
+`sorry`, `admit`, or custom `axiom`.
+
+## Source Map
+
+| Rocq source | Lean target |
+|---|---|
+| `paconotation.v`, `paconotation_internal.v` | `Paco/Notation.lean` |
+| `paco_internal.v` | `Paco/Paco.lean` |
+| `paco0.v` ... `paco14.v` | `Paco/Paco0.lean` ... `Paco/Paco14.lean` |
+| `pacoall.v` | `Paco/PacoAll.lean` |
+| `pacotac.v`, `pacotac_internal.v` | `Paco/Tactic.lean` |
+| `gpaco0.v` ... `gpaco14.v` | `Paco/Gpaco0.lean` ... `Paco/Gpaco14.lean` |
+| `gpacoall.v` | `Paco/GpacoAll.lean` |
+| `gpacotac.v` | `Paco/GpacoTactic.lean` |
+| `tutorial.v` | `Paco/Tutorial.lean` |
+| `example_upto.v` | `Paco/ExampleUpto.lean` |
+| `examples.v` | `Paco/Examples.lean` |
+| `metasrc/*` | `metasrc/*` |
+
+## API Shape
+
+The Lean port keeps Rocq-style public theorem names where that helps users line
+up old proofs with new ones. Lean-specific type names are capitalized.
+
+| Rocq family | Lean family |
+|---|---|
+| `rel0` ... `rel15` | `Rel0` ... `Rel15` |
+| `bot0` ... `bot15` | `Bot0` ... `Bot15` |
+| `<0=` ... `<15=` | same relation-inclusion notation |
+| `<0==` ... `<14==` | same internal-inclusion notation |
+| `\0/` ... `\15/` | `UnionRelN` plus `∪₀` ... `∪₁₅` |
+| `/0\` ... `/15\` | `InterRelN` plus `∩₀` ... `∩₁₅` |
+| `monotoneN`, `_monotoneN` | `MonotoneN`, `MonotoneN'`, aliases `monotoneN`, `_monotoneN` |
+| `pacoN`, `upacoN` | same names for `N = 0..14` |
+| `pacoN_mon`, `pacoN_acc`, `pacoN_fold`, `pacoN_unfold`, `pacoN_mult` | same names for `N = 0..14` |
+| `rcloN`, `gpacoN`, `gupacoN` | same names for `N = 0..14` |
+| `compatibleN`, `wcompatibleN`, `cpnN` | same names for `N = 0..14` |
+| `wrespectfulN`, `prespectfulN`, `grespectfulN` | same names for `N = 0..14` |
+
+The main Lean module `Paco.lean` imports the completed library surface:
+notation, Paco arities, Gpaco arities, tactics, tutorial, and examples.
+
+## Tactic Map
+
+| Rocq Ltac | Lean tactic |
+|---|---|
+| `pfold` | `pfold` |
+| `pstep` | `pstep` |
+| `punfold H` | `punfold H` |
+| `pmult` | `pmult` |
+| `pclearbot` | `pclearbot` |
+| `pdestruct H` | `pdestruct H` |
+| `pinversion H` | `pinversion H` |
+| `pmonauto` | `pmonauto` |
+| `pcofix CIH with r` | `pcofix CIH [with r]`, plus `pcofix0` ... `pcofix14` |
+| `ginit` | `ginit` |
+| `gbase` | `gbase` |
+| `gclo` | `gclo` |
+| `grclo` | `grclo` |
+| `gstep` | `gstep` |
+| `gfinal` | `gfinal` |
+| `gunfold H` | `gunfold H` |
+| `gunfoldbot H` | `gunfoldbot H` |
+| `gupaco` | `gupaco` |
+| `gpaco` | `gpaco` |
+| `guclo H` | `guclo H` |
+| `glecpn` | `glecpn` |
+| `gcofix CIH with r` | `gcofix CIH [with r]`, plus `gcofix0` ... `gcofix14` |
+
+The Lean tactics dispatch directly over arities `14` down to `0` and use
+`pmonauto` for common monotonicity and compatibility side goals.
+
+## Tutorial And Examples
+
+| Rocq source | Lean validation |
+|---|---|
+| `tutorial.v` stream examples | `Tutorial.Stream`, `seqGen`, `seqP`, `stream_example`, `seqP_cons` |
+| `tutorial.v` tree examples | `TState`, `teqGen`, `teqP`, `teq_one`, `teq_two`, `teq_one_via_mult`, `teq_two_via_mult` |
+| `tutorial.v` mutual examples | `eqOneTwoGen`, `eqoneP`, `eqtwoP`, `eqone_eins`, `eqtwo_zwei` |
+| `example_upto.v` | `ExampleUpto.Stream`, `concat`, `SimGen`, `sim`, `PrefixC`, `sim_concat`, `sim_concat_proper` |
+| `examples.v` | `Examples.Stream`, `SeqStep`, `seq`, `ZerosStar`, `infzeros`, `GseqStep`, `gseq`, `seq_trans`, `gseq_trans` |
+
+The examples validate folding, unfolding, accumulation, multiplication,
+companion/uclo use, and the all-arity tactic wrappers.
+
+## Key Differences From Rocq
+
+- Lean does not currently use a native `CoInductive` declaration to mirror the
+  tutorial. The tutorial uses coalgebraic functions and state machines instead.
+- `Examples.lean` uses an inductive finite `Stream`. The long `seq`/`gseq`
+  theorem chain is proved through `eraseZeros`, a finite normalization that
+  replaces Rocq's coinductive infinite-zero case split.
+- Rocq's overloaded numeric notation is split in Lean. Relation inclusion keeps
+  notation such as `<3=`, while transformer inclusion uses named helpers such
+  as `LeTrans3`.
+- Rocq section variables sometimes make monotonicity assumptions implicit.
+  Lean statements make those assumptions explicit when needed.
+- Rocq hint databases are not ported directly. Lean uses explicit proof terms,
+  `pmonauto`, `solve_by_elim`, and tactic dispatch.
+- Full Rocq context-generalizing `pcofix`/`gcofix` plumbing is not part of the
+  current port. The Lean version provides direct accumulation forms that cover
+  the ported examples.

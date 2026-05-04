@@ -1,61 +1,65 @@
 # Lean metasrc
 
 These scripts generate arity-indexed Lean modules for the Paco port. They are
-inspired by `paco-rocq/metasrc`, but are Lean-native rather than a translation
-of the Rocq generators.
+inspired by `paco-rocq/metasrc`, but are Lean-native rather than direct
+translations of the Rocq generators.
 
-The hand-written base modules are `Paco.Paco` (arity-1 core), `Paco.Paco2`,
-and `Paco.Gpaco2`. These scripts generate the higher numbered arities, starting
-at arity 3.
+The maintained design notes live in `../DETAILS.md`; this file is only the
+generator-local usage guide.
+
+## Scripts
+
+| Script | Purpose |
+|---|---|
+| `leanlib.py` | shared arity model, binder generation, notation helpers |
+| `gen_notation.py` | generates notation and relation helper families |
+| `gen_paco.py` | generates proved Paco modules for arities `3..14` |
+| `gen_gpaco.py` | generates Gpaco modules from `Paco/Gpaco2.lean` for arities other than `2` |
+| `gen_all.py` | generates `PacoAll.lean` and `GpacoAll.lean` imports |
+
+The hand-written base modules are `Paco.Paco`, `Paco.Paco0`, `Paco.Paco1`,
+`Paco.Paco2`, and `Paco.Gpaco2`. The checked tree currently includes
+`Gpaco0`, `Gpaco1`, and `Gpaco3..Gpaco14` as generated/template-derived
+modules.
 
 ## Usage
 
 From `paco-lean/metasrc`:
 
 ```sh
-python3 gen_paco.py 3 > ../Paco/Paco3.lean
-python3 gen_gpaco.py 3 > ../Paco/Gpaco3.lean
-python3 gen_all.py 14 --kind paco > ../Paco/PacoAll.lean
-python3 gen_all.py 14 --kind gpaco > ../Paco/GpacoAll.lean
+python3 gen_paco.py 3 --out ../Paco/Paco3.lean
+python3 gen_gpaco.py 3 --out ../Paco/Gpaco3.lean
+python3 gen_gpaco.py 0 --out ../Paco/Gpaco0.lean
+python3 gen_all.py 14 --kind paco --out ../Paco/PacoAll.lean
+python3 gen_all.py 14 --kind gpaco --out ../Paco/GpacoAll.lean
 ```
 
-`gen_all.py 14 --kind paco` emits imports for the hand-written base modules
-and generated `Paco3` through `Paco14`. `gen_all.py 14 --kind gpaco` emits
-imports for hand-written `Gpaco2` and generated `Gpaco3` through `Gpaco14`.
+`gen_paco.py` handles arities `>= 3`; lower Paco arities are hand-shaped.
+`gen_gpaco.py` rejects only arity `2`, which is the source template.
 
-The numbered generators intentionally reject arities below 3. Arity 0 has a
-different shape, while arities 1 and 2 are represented by hand-written Lean
-modules in the current layout.
+`gen_all.py 14 --kind paco` emits imports for `Paco0`, `Paco1`, `Paco2`, and
+`Paco3..Paco14`. `gen_all.py 14 --kind gpaco` emits imports for `Gpaco0`,
+`Gpaco1`, `Gpaco2`, and `Gpaco3..Gpaco14`.
 
-Generated theorem bodies use `by sorry` for nontrivial proofs. This keeps the
-API shape available while making proof debt explicit.
+## Regeneration Check
 
-The generated files intentionally use named helpers such as `LeRel3`,
-`UnionRel3`, and `LeTrans3` instead of Rocq-style overloaded notations like
-`<3=`. The hand-written arity-2 port currently uses `<3=` for relation
-transformers, while generated arity 3 would naturally use `<3=` for ternary
-relation inclusion. Lean does not overload parser notation in the same way
-Rocq does, so named helpers avoid collisions until the notation layer is
-redesigned globally.
-
-`gen_gpaco.py` emits the full arity-parametric declaration surface matching
-the current `Gpaco2.lean` API, including compatibility, soundness,
-distribution, companion, and respectful lemmas. The bodies are generated as
-`sorry` stubs; arity-parametric proof generation remains future work.
-
-Validation command used during maintenance:
+Use a temporary copy so generated output does not overwrite local edits before
+you have reviewed the result:
 
 ```sh
 tmp=$(mktemp -d /tmp/paco-lean-gencheck.XXXXXX)
 cp -a ../. "$tmp"
 cd "$tmp"
 for n in $(seq 3 14); do
-  python3 metasrc/gen_paco.py "$n" > "Paco/Paco${n}.lean"
-  python3 metasrc/gen_gpaco.py "$n" > "Paco/Gpaco${n}.lean"
+  python3 metasrc/gen_paco.py "$n" --out "Paco/Paco${n}.lean"
+  python3 metasrc/gen_gpaco.py "$n" --out "Paco/Gpaco${n}.lean"
 done
-python3 metasrc/gen_all.py 14 --kind paco > Paco/PacoAll.lean
-python3 metasrc/gen_all.py 14 --kind gpaco > Paco/GpacoAll.lean
-lake build Paco.PacoAll
-lake build Paco.GpacoAll
+python3 metasrc/gen_gpaco.py 0 --out Paco/Gpaco0.lean
+python3 metasrc/gen_gpaco.py 1 --out Paco/Gpaco1.lean
+python3 metasrc/gen_all.py 14 --kind paco --out Paco/PacoAll.lean
+python3 metasrc/gen_all.py 14 --kind gpaco --out Paco/GpacoAll.lean
 lake build
 ```
+
+Generated files must not contain `sorry`, `admit`, or custom `axiom` before
+they are accepted into the maintained tree.
