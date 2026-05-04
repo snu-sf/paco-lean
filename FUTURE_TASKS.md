@@ -4,6 +4,46 @@ The core port is complete for the current parity target: Paco and generalized
 Paco arities `0..14`, tactics, tutorial validation, and both example files.
 This file tracks tasks that are intentionally outside that completed core.
 
+## New Milestones
+
+### Milestone 1: Stability Checkpoint
+
+- Run `lake build`.
+- Scan for `sorry`, `admit`, custom `axiom`, and `unsafe`.
+- Confirm `.gitignore` excludes Lean/Lake build byproducts and local tool
+  caches, while keeping reproducibility files tracked.
+- Commit or tag the current stable port before tactic work starts.
+
+### Milestone 2: Tactic Smoke Tests
+
+- Add focused tests for current Rocq-like tactic workflows before changing the
+  tactics.
+- Cover common `pfold`/`punfold`/`pmult` and `ginit`/`gstep`/`gfinal` flows.
+- Add failing or pending tests for the ergonomics that are intentionally not
+  implemented yet, especially `pcofix ... using ...` and richer `gcofix`
+  setup.
+
+### Milestone 3: `pcofix` Ergonomics
+
+- Port the practical subset of Rocq's `pcofix CIH using lemma with r` workflow.
+- Keep the existing direct arity-dispatch wrappers intact.
+- Prefer additive syntax and helper lemmas over changing the proved Paco core.
+
+### Milestone 4: `gcofix` Ergonomics
+
+- Improve generalized-Paco cofix setup for the same style of proof scripts.
+- Check the result against `ExampleUpto.lean` and small dedicated smoke tests.
+- Keep changes additive unless a concrete test shows that the theorem surface
+  is too weak.
+
+### Milestone 5: Automation Review
+
+- Re-evaluate whether direct dispatch plus `pmonauto` is enough.
+- Consider a `PacoClass`-style extensibility layer only if real proofs need
+  tactic dispatch beyond generated arities.
+- Consider broader hint-like automation only after concrete examples show the
+  current explicit Lean automation is too verbose.
+
 ## Generator Maintenance
 
 - Add a checked regeneration target that runs `metasrc` into a temporary copy
@@ -11,15 +51,6 @@ This file tracks tasks that are intentionally outside that completed core.
 - Keep generated declaration names aligned with the hand-written arity-2 API
   whenever the template changes.
 - Keep `metasrc/README.md` synchronized with generator behavior.
-
-## Tactic Ergonomics
-
-- Port Rocq's full `pcofix CIH using lemma with r` behavior only if downstream
-  proofs need custom accumulation lemmas and context-generalizing automation.
-- Port the analogous full `gcofix` context-generalizing behavior only if the
-  direct `gcofix` wrappers are too weak for real examples.
-- Consider a `PacoClass`-style extensibility layer only if users need tactic
-  dispatch beyond the generated arities.
 
 ## Rocq Ltac Plumbing And Hints
 

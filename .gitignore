@@ -1,5 +1,22 @@
 # Lean / Lake build output
 /.lake/
+/build/
+
+# Lean elaboration / server byproducts
+*.olean
+*.ilean
+*.olean.server
+*.ilean.server
+*.trace
+*.hash
+lakefile.olean
+lakefile.ilean
+
+# Native build byproducts
+*.o
+*.so
+*.dylib
+*.dll
 
 # Python generator caches
 __pycache__/
