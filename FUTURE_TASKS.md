@@ -20,13 +20,12 @@ This file tracks tasks that are intentionally outside that completed core.
 - Add focused tests for current Rocq-like tactic workflows before changing the
   tactics.
 - Cover common `pfold`/`punfold`/`pmult` and `ginit`/`gstep`/`gfinal` flows.
-- Add failing or pending tests for the ergonomics that are intentionally not
-  implemented yet, especially `pcofix ... using ...` and richer `gcofix`
-  setup. Keep those pending cases documented rather than imported as failing
-  declarations until Milestones 3 and 4 start.
+- Keep pending tests for remaining ergonomic gaps documented rather than
+  imported as failing declarations until their milestones start.
 
 ### Milestone 3: `pcofix` Ergonomics
 
+- Status: implemented for explicit accumulation lemmas.
 - Port the practical subset of Rocq's `pcofix CIH using lemma with r` workflow.
 - Keep the existing direct arity-dispatch wrappers intact.
 - Prefer additive syntax and helper lemmas over changing the proved Paco core.

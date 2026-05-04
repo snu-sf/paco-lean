@@ -19,13 +19,13 @@ theorem smoke_punfold_seq
 
 theorem smoke_pdestruct_seq
     (h : Examples.seq Examples.Stream.snil Examples.Stream.snil) :
-  True := by
+    True := by
   have hmon : Monotone2 Examples.SeqStep := Examples.seqStep_mon
   pdestruct h
 
 theorem smoke_pinversion_seq
     (h : Examples.seq Examples.Stream.snil Examples.Stream.snil) :
-  True := by
+    True := by
   have hmon : Monotone2 Examples.SeqStep := Examples.seqStep_mon
   pinversion h
 
@@ -38,6 +38,32 @@ theorem smoke_pmult {s t : Examples.Stream}
 theorem smoke_pcofix_with :
     (fun s t : Examples.Stream => s = t) <2= Examples.seq := by
   pcofix CIH with rr
+  intro s t h
+  subst t
+  cases s with
+  | snil =>
+      pfold
+      exact Examples.SeqStep.nil
+  | scons n s =>
+      pfold
+      exact Examples.SeqStep.cons n (Or.inr (CIH _ _ rfl))
+
+theorem smoke_pcofix_using :
+    (fun s t : Examples.Stream => s = t) <2= Examples.seq := by
+  pcofix CIH using Paco.paco2_acc with rr
+  intro s t h
+  subst t
+  cases s with
+  | snil =>
+      pfold
+      exact Examples.SeqStep.nil
+  | scons n s =>
+      pfold
+      exact Examples.SeqStep.cons n (Or.inr (CIH _ _ rfl))
+
+theorem smoke_pcofix2_using :
+    (fun s t : Examples.Stream => s = t) <2= Examples.seq := by
+  pcofix2 CIH using Paco.paco2_acc with rr
   intro s t h
   subst t
   cases s with

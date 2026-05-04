@@ -73,8 +73,10 @@ and avoids recreating Rocq's typeclass-and-hint-database machinery too early.
 
 The direct `pcofix` and `gcofix` wrappers introduce an accumulation relation
 and apply the matching `pacoN_acc` or `gpacoN_cofix` theorem. They support the
-`with r` naming form. The Rocq-only `using lemma` modifier and broad
-context-revert plumbing remain future tasks.
+`with r` naming form. `pcofix CIH using lemma with r` is also available for
+explicit Paco accumulation lemmas; it applies the supplied theorem and then
+introduces the accumulation relation and coinduction hypothesis. Broad
+context-revert plumbing remains a future task.
 
 ## Tutorial Encoding
 

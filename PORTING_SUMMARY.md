@@ -59,7 +59,7 @@ notation, Paco arities, Gpaco arities, tactics, tutorial, and examples.
 | `pdestruct H` | `pdestruct H` |
 | `pinversion H` | `pinversion H` |
 | `pmonauto` | `pmonauto` |
-| `pcofix CIH with r` | `pcofix CIH [with r]`, plus `pcofix0` ... `pcofix14` |
+| `pcofix CIH with r` / `pcofix CIH using lem with r` | `pcofix CIH [with r]`, `pcofix CIH using lem [with r]`, plus `pcofix0` ... `pcofix14` |
 | `ginit` | `ginit` |
 | `gbase` | `gbase` |
 | `gclo` | `gclo` |
@@ -105,5 +105,5 @@ companion/uclo use, and the all-arity tactic wrappers.
 - Rocq hint databases are not ported directly. Lean uses explicit proof terms,
   `pmonauto`, `solve_by_elim`, and tactic dispatch.
 - Full Rocq context-generalizing `pcofix`/`gcofix` plumbing is not part of the
-  current port. The Lean version provides direct accumulation forms that cover
-  the ported examples.
+  current port. The Lean version provides direct accumulation forms and
+  explicit `pcofix ... using ...` for supplied accumulation lemmas.
