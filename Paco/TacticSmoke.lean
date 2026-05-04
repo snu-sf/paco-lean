@@ -82,25 +82,26 @@ theorem smoke_gfinal {s t : ExampleUpto.Stream}
   right
   exact h
 
+theorem smoke_gmonauto_cpn_wcompat :
+    wcompatible2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen) := by
+  have hmon : Monotone2 ExampleUpto.SimGen := ExampleUpto.simGen_mon
+  gmonauto
+
 theorem smoke_ginit_gstep (n : Nat) :
     ExampleUpto.sim
       (ExampleUpto.Stream.scons n ExampleUpto.Stream.snil)
       (ExampleUpto.Stream.scons n ExampleUpto.Stream.snil) := by
   have hmon : Monotone2 ExampleUpto.SimGen := ExampleUpto.simGen_mon
   ginit
-  · exact cpn2_wcompat ExampleUpto.SimGen ExampleUpto.simGen_mon
-  · gstep
-    exact ExampleUpto.SimGen.cons n (by
-      gstep)
+  gstep
+  exact ExampleUpto.SimGen.cons n (by
+    gstep)
 
 theorem smoke_gunfoldbot
     (h : gpaco2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen) Bot2 Bot2
       ExampleUpto.Stream.snil ExampleUpto.Stream.snil) :
     True := by
   have hmon : Monotone2 ExampleUpto.SimGen := ExampleUpto.simGen_mon
-  have hcompat :
-      wcompatible2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen) :=
-    cpn2_wcompat ExampleUpto.SimGen ExampleUpto.simGen_mon
   gunfoldbot h
   trivial
 

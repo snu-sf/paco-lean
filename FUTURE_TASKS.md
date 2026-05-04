@@ -40,6 +40,9 @@ This file tracks tasks that are intentionally outside that completed core.
 
 ### Milestone 5: Automation Review
 
+- Status: completed. Direct dispatch remains sufficient for the current
+  arity-`0..14` port; no `PacoClass`-style layer is needed yet. `gmonauto`
+  was added for generated gpaco companion-compatibility side goals.
 - Re-evaluate whether direct dispatch plus `pmonauto` is enough.
 - Consider a `PacoClass`-style extensibility layer only if real proofs need
   tactic dispatch beyond generated arities.

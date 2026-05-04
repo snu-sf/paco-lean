@@ -3,24 +3,35 @@ import Paco.Tactic
 
 namespace Paco
 
+macro "gmonauto" : tactic =>
+  `(tactic|
+    first
+    | pmonauto
+    | solve_by_elim [
+        Paco.cpn0_wcompat, Paco.cpn1_wcompat, Paco.cpn2_wcompat,
+        Paco.cpn3_wcompat, Paco.cpn4_wcompat, Paco.cpn5_wcompat,
+        Paco.cpn6_wcompat, Paco.cpn7_wcompat, Paco.cpn8_wcompat,
+        Paco.cpn9_wcompat, Paco.cpn10_wcompat, Paco.cpn11_wcompat,
+        Paco.cpn12_wcompat, Paco.cpn13_wcompat, Paco.cpn14_wcompat])
+
 macro "ginit" : tactic =>
   `(tactic|
     first
-    | apply Paco.gpaco14_init (clo := Paco.cpn14 _) <;> try pmonauto
-    | apply Paco.gpaco13_init (clo := Paco.cpn13 _) <;> try pmonauto
-    | apply Paco.gpaco12_init (clo := Paco.cpn12 _) <;> try pmonauto
-    | apply Paco.gpaco11_init (clo := Paco.cpn11 _) <;> try pmonauto
-    | apply Paco.gpaco10_init (clo := Paco.cpn10 _) <;> try pmonauto
-    | apply Paco.gpaco9_init (clo := Paco.cpn9 _) <;> try pmonauto
-    | apply Paco.gpaco8_init (clo := Paco.cpn8 _) <;> try pmonauto
-    | apply Paco.gpaco7_init (clo := Paco.cpn7 _) <;> try pmonauto
-    | apply Paco.gpaco6_init (clo := Paco.cpn6 _) <;> try pmonauto
-    | apply Paco.gpaco5_init (clo := Paco.cpn5 _) <;> try pmonauto
-    | apply Paco.gpaco4_init (clo := Paco.cpn4 _) <;> try pmonauto
-    | apply Paco.gpaco3_init (clo := Paco.cpn3 _) <;> try pmonauto
-    | apply Paco.gpaco2_init (clo := Paco.cpn2 _) <;> try pmonauto
-    | apply Paco.gpaco1_init (clo := Paco.cpn1 _) <;> try pmonauto
-    | apply Paco.gpaco0_init (clo := Paco.cpn0 _) <;> try pmonauto)
+    | apply Paco.gpaco14_init (clo := Paco.cpn14 _) <;> try gmonauto
+    | apply Paco.gpaco13_init (clo := Paco.cpn13 _) <;> try gmonauto
+    | apply Paco.gpaco12_init (clo := Paco.cpn12 _) <;> try gmonauto
+    | apply Paco.gpaco11_init (clo := Paco.cpn11 _) <;> try gmonauto
+    | apply Paco.gpaco10_init (clo := Paco.cpn10 _) <;> try gmonauto
+    | apply Paco.gpaco9_init (clo := Paco.cpn9 _) <;> try gmonauto
+    | apply Paco.gpaco8_init (clo := Paco.cpn8 _) <;> try gmonauto
+    | apply Paco.gpaco7_init (clo := Paco.cpn7 _) <;> try gmonauto
+    | apply Paco.gpaco6_init (clo := Paco.cpn6 _) <;> try gmonauto
+    | apply Paco.gpaco5_init (clo := Paco.cpn5 _) <;> try gmonauto
+    | apply Paco.gpaco4_init (clo := Paco.cpn4 _) <;> try gmonauto
+    | apply Paco.gpaco3_init (clo := Paco.cpn3 _) <;> try gmonauto
+    | apply Paco.gpaco2_init (clo := Paco.cpn2 _) <;> try gmonauto
+    | apply Paco.gpaco1_init (clo := Paco.cpn1 _) <;> try gmonauto
+    | apply Paco.gpaco0_init (clo := Paco.cpn0 _) <;> try gmonauto)
 
 macro "gbase" : tactic =>
   `(tactic|
@@ -143,21 +154,21 @@ macro_rules
   | `(tactic| gunfoldbot $h:ident) =>
       `(tactic|
         first
-        | replace $h := Paco.gpaco14_unfold_bot _ _ (by pmonauto) (by pmonauto) _ _ _ _ _ _ _ _ _ _ _ _ _ _ $h
-        | replace $h := Paco.gpaco13_unfold_bot _ _ (by pmonauto) (by pmonauto) _ _ _ _ _ _ _ _ _ _ _ _ _ $h
-        | replace $h := Paco.gpaco12_unfold_bot _ _ (by pmonauto) (by pmonauto) _ _ _ _ _ _ _ _ _ _ _ _ $h
-        | replace $h := Paco.gpaco11_unfold_bot _ _ (by pmonauto) (by pmonauto) _ _ _ _ _ _ _ _ _ _ _ $h
-        | replace $h := Paco.gpaco10_unfold_bot _ _ (by pmonauto) (by pmonauto) _ _ _ _ _ _ _ _ _ _ $h
-        | replace $h := Paco.gpaco9_unfold_bot _ _ (by pmonauto) (by pmonauto) _ _ _ _ _ _ _ _ _ $h
-        | replace $h := Paco.gpaco8_unfold_bot _ _ (by pmonauto) (by pmonauto) _ _ _ _ _ _ _ _ $h
-        | replace $h := Paco.gpaco7_unfold_bot _ _ (by pmonauto) (by pmonauto) _ _ _ _ _ _ _ $h
-        | replace $h := Paco.gpaco6_unfold_bot _ _ (by pmonauto) (by pmonauto) _ _ _ _ _ _ $h
-        | replace $h := Paco.gpaco5_unfold_bot _ _ (by pmonauto) (by pmonauto) _ _ _ _ _ $h
-        | replace $h := Paco.gpaco4_unfold_bot _ _ (by pmonauto) (by pmonauto) _ _ _ _ $h
-        | replace $h := Paco.gpaco3_unfold_bot _ _ (by pmonauto) (by pmonauto) _ _ _ $h
-        | replace $h := Paco.gpaco2_unfold_bot _ _ (by pmonauto) (by pmonauto) _ _ $h
-        | replace $h := Paco.gpaco1_unfold_bot _ _ (by pmonauto) (by pmonauto) _ $h
-        | replace $h := Paco.gpaco0_unfold_bot _ _ (by pmonauto) (by pmonauto) $h)
+        | replace $h := Paco.gpaco14_unfold_bot _ _ (by gmonauto) (by gmonauto) _ _ _ _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.gpaco13_unfold_bot _ _ (by gmonauto) (by gmonauto) _ _ _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.gpaco12_unfold_bot _ _ (by gmonauto) (by gmonauto) _ _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.gpaco11_unfold_bot _ _ (by gmonauto) (by gmonauto) _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.gpaco10_unfold_bot _ _ (by gmonauto) (by gmonauto) _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.gpaco9_unfold_bot _ _ (by gmonauto) (by gmonauto) _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.gpaco8_unfold_bot _ _ (by gmonauto) (by gmonauto) _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.gpaco7_unfold_bot _ _ (by gmonauto) (by gmonauto) _ _ _ _ _ _ _ $h
+        | replace $h := Paco.gpaco6_unfold_bot _ _ (by gmonauto) (by gmonauto) _ _ _ _ _ _ $h
+        | replace $h := Paco.gpaco5_unfold_bot _ _ (by gmonauto) (by gmonauto) _ _ _ _ _ $h
+        | replace $h := Paco.gpaco4_unfold_bot _ _ (by gmonauto) (by gmonauto) _ _ _ _ $h
+        | replace $h := Paco.gpaco3_unfold_bot _ _ (by gmonauto) (by gmonauto) _ _ _ $h
+        | replace $h := Paco.gpaco2_unfold_bot _ _ (by gmonauto) (by gmonauto) _ _ $h
+        | replace $h := Paco.gpaco1_unfold_bot _ _ (by gmonauto) (by gmonauto) _ $h
+        | replace $h := Paco.gpaco0_unfold_bot _ _ (by gmonauto) (by gmonauto) $h)
 
 macro "gupaco" : tactic =>
   `(tactic|

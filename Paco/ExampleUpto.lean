@@ -77,12 +77,11 @@ theorem sim_concat {s0 s1 t0 t1 : Stream}
     sim (concat s0 s1) (concat t0 t1) := by
   have hmon : Monotone2 SimGen := simGen_mon
   ginit
-  · exact cpn2_wcompat SimGen simGen_mon
-  · apply gpaco2_uclo _ _ _ simGen_mon _ _ (prefixC_spec (cpn2 SimGen))
-    apply PrefixC.intro eq0
-    gfinal
-    right
-    exact eq1
+  apply gpaco2_uclo _ _ _ simGen_mon _ _ (prefixC_spec (cpn2 SimGen))
+  apply PrefixC.intro eq0
+  gfinal
+  right
+  exact eq1
 
 theorem sim_concat_proper {s0 s1 t0 t1 : Stream}
     (eq0 : sim s0 t0) (eq1 : sim s1 t1) :

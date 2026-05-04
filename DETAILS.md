@@ -79,6 +79,13 @@ lemmas; they apply the supplied theorem and then introduce the accumulation
 relation and coinduction hypothesis. Broad context-revert plumbing remains a
 future task.
 
+The automation layer stays intentionally small. `pmonauto` covers Paco
+monotonicity and simple inclusion goals. `gmonauto` extends it on the gpaco
+side with generated companion-compatibility lemmas such as `cpn2_wcompat`, so
+standard `ginit` and `gunfoldbot` proof scripts do not need to spell out that
+boilerplate. The current examples and smoke tests do not need a
+`PacoClass`-style dispatch layer.
+
 ## Tutorial Encoding
 
 The Rocq tutorial uses `CoInductive` streams and trees to motivate Paco. Lean

@@ -59,6 +59,7 @@ notation, Paco arities, Gpaco arities, tactics, tutorial, and examples.
 | `pdestruct H` | `pdestruct H` |
 | `pinversion H` | `pinversion H` |
 | `pmonauto` | `pmonauto` |
+| Lean-only gpaco compatibility helper | `gmonauto` |
 | `pcofix CIH with r` / `pcofix CIH using lem with r` | `pcofix CIH [with r]`, `pcofix CIH using lem [with r]`, plus `pcofix0` ... `pcofix14` |
 | `ginit` | `ginit` |
 | `gbase` | `gbase` |
@@ -74,8 +75,9 @@ notation, Paco arities, Gpaco arities, tactics, tutorial, and examples.
 | `glecpn` | `glecpn` |
 | `gcofix CIH with r` / `gcofix CIH using lem with r` | `gcofix CIH [with r]`, `gcofix CIH using lem [with r]`, plus `gcofix0` ... `gcofix14` |
 
-The Lean tactics dispatch directly over arities `14` down to `0` and use
-`pmonauto` for common monotonicity and compatibility side goals.
+The Lean tactics dispatch directly over arities `14` down to `0`. `pmonauto`
+handles common Paco monotonicity and inclusion side goals; `gmonauto` extends
+that with generated companion-compatibility lemmas for gpaco setup.
 
 ## Tutorial And Examples
 
