@@ -72,8 +72,9 @@ the tutorial validation.
   examples should validate that the Lean library feels like Paco, not work
   around missing automation too early.
   Current status: `ExampleUpto.lean` is ported; `Examples.lean` covers the core
-  `seq`/zero-prefix/gseq data and basic lemmas, with the remaining long
-  transitivity chain tracked in `FUTURE_WORK.md`.
+  `seq`/zero-prefix/gseq data, `seq`/`gseq` conversion, and transitivity chain.
+  The finite Lean stream model uses zero-erasure normalization where Rocq uses
+  coinductive infinite-zero case analysis.
 
 ## Milestone 7: Final Validation
 

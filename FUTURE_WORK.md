@@ -42,9 +42,6 @@ without `sorry`, `admit`, or custom `axiom`.
 
 ## Examples And Compatibility
 
-- Complete the remaining theorem chain from `examples.v`:
-  `nonzero_not_infzeros`, `seq_infzeros_imply`, `seq_zeros_star_imply`,
-  `seq_implies_gseq`, `gseq_implies_seq`, `gseq_trans`, and `seq_trans`.
 - Keep `ExampleUpto.lean` as the focused companion/uclo smoke test for `ginit`,
   `gstep`, `gfinal`, and `gpaco2_uclo`.
 - Add small smoke tests for tactic wrappers as a separate test target if the

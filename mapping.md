@@ -326,14 +326,17 @@ From `examples.v` to `Paco/Examples.lean`:
 | `seq_zero_l`, `seq_zero_r` | `Examples.seq_zero_l`, `Examples.seq_zero_r` |
 | `zeros_star`, `zeros_one`, `infzeros`, `nonzero` | `Examples.ZerosStar`, `Examples.ZerosOne`, `Examples.infzeros`, `Examples.Nonzero` |
 | `gseq_cons_or_nil`, `gseq_step`, `gseq` | `Examples.GseqConsOrNil`, `Examples.GseqStep`, `Examples.gseq` |
+| `nonzero_not_infzeros`, `seq_infzeros_imply`, `seq_zeros_star_imply` | `Examples.nonzero_not_infzeros`, `Examples.seq_infzeros_imply`, `Examples.seq_zeros_star_imply` |
+| `seq_implies_gseq`, `gseq_implies_seq` | `Examples.seq_implies_gseq`, `Examples.gseq_implies_seq` |
+| `gseq_trans`, `seq_trans` | `Examples.gseq_trans`, `Examples.seq_trans` |
 | `pclearbot` tests | `Examples.pclearbot_test1`, `Examples.pclearbot_test2` |
 
 The Lean examples use an inductive finite `Stream`; this matches the existing
 choice to avoid adding native coinductive infrastructure in the Paco port.
-`Paco/Examples.lean` currently covers the core data, monotonicity lemmas, zero
-prefix facts, and basic `seq` lemmas. The longer Rocq theorem chain around
-`seq_implies_gseq`, `gseq_implies_seq`, `gseq_trans`, and `seq_trans` remains
-tracked in `FUTURE_WORK.md`.
+`Paco/Examples.lean` covers the core data, monotonicity lemmas, zero-prefix
+facts, `seq`/`gseq` conversion, and transitivity chain. Because the Lean stream
+is finite, the proof uses `eraseZeros` as the finite normalization principle
+where Rocq uses coinductive `infzeros`/`finzeros` case analysis.
 
 ## Not Yet Ported
 
@@ -341,7 +344,6 @@ tracked in `FUTURE_WORK.md`.
   `using lem` modifier and Rocq's hypothesis revert/intro plumbing) is future
   work. The Lean tactics cover the direct accumulation forms for arities
   `0..14`.
-- Full theorem coverage for the tail of `examples.v` is future work.
 
 See `FUTURE_WORK.md` for the complete follow-up list.
 

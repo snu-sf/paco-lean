@@ -1,3 +1,4 @@
+import Init.Omega
 import Paco.GpacoTactic
 
 namespace Paco
@@ -16,6 +17,22 @@ def matchStream : Stream → Stream
 theorem id_stream_eq (s : Stream) :
     s = matchStream s := by
   cases s <;> rfl
+
+def streamSize : Stream → Nat
+  | snil => 0
+  | scons _ s => streamSize s + 1
+
+@[simp] theorem streamSize_snil :
+    streamSize snil = 0 :=
+  rfl
+
+@[simp] theorem streamSize_scons (n : Nat) (s : Stream) :
+    streamSize (scons n s) = streamSize s + 1 :=
+  rfl
+
+def eraseZeros : Stream → List Nat
+  | snil => []
+  | scons n s => if n = 0 then eraseZeros s else n :: eraseZeros s
 
 inductive SeqStep (seq : Rel2 (fun _ : Stream => Stream)) :
     Rel2 (fun _ : Stream => Stream) where
@@ -117,6 +134,105 @@ theorem seq_zero_r {s t : Stream} (h : seq s (scons 0 t)) :
   have hs := seq_symm h
   exact seq_symm (seq_zero_l hs)
 
+theorem seq_zero_l_intro {s t : Stream} (h : seq s t) :
+    seq (scons 0 s) t := by
+  pfold
+  exact SeqStep.cons_z_l (paco2_unfold SeqStep seqStep_mon Bot2 s t h)
+
+theorem seq_zero_r_intro {s t : Stream} (h : seq s t) :
+    seq s (scons 0 t) := by
+  pfold
+  exact SeqStep.cons_z_r (paco2_unfold SeqStep seqStep_mon Bot2 s t h)
+
+theorem seq_cons_intro (n : Nat) {s t : Stream} (h : seq s t) :
+    seq (scons n s) (scons n t) := by
+  pfold
+  exact SeqStep.cons n (Or.inl h)
+
+theorem seq_eraseZeros : ∀ {s t : Stream}, seq s t → eraseZeros s = eraseZeros t
+  | snil, snil, _ => rfl
+  | snil, scons n t, h => by
+      cases n with
+      | zero =>
+          have h' := seq_zero_r h
+          simpa [eraseZeros] using seq_eraseZeros h'
+      | succ n =>
+          have hu := paco2_unfold SeqStep seqStep_mon Bot2 snil (scons (n + 1) t) h
+          cases hu
+  | scons n s, snil, h => by
+      cases n with
+      | zero =>
+          have h' := seq_zero_l h
+          simpa [eraseZeros] using seq_eraseZeros h'
+      | succ n =>
+          have hu := paco2_unfold SeqStep seqStep_mon Bot2 (scons (n + 1) s) snil h
+          cases hu
+  | scons n s, scons m t, h => by
+      cases n with
+      | zero =>
+          have h' := seq_zero_l h
+          simpa [eraseZeros] using seq_eraseZeros h'
+      | succ n =>
+          cases m with
+          | zero =>
+              have h' := seq_zero_r h
+              simpa [eraseZeros, Nat.succ_ne_zero] using seq_eraseZeros h'
+          | succ m =>
+              have hu :=
+                paco2_unfold SeqStep seqStep_mon Bot2
+                  (scons (n + 1) s) (scons (m + 1) t) h
+              cases hu with
+              | cons k rel =>
+                  cases rel with
+                  | inl hp =>
+                      have tail := seq_eraseZeros hp
+                      simp [eraseZeros, tail]
+                  | inr hbot => cases hbot
+termination_by s t _ => streamSize s + streamSize t
+decreasing_by
+  simp_wf
+  all_goals repeat rw [streamSize_scons]
+  all_goals repeat rw [streamSize_snil]
+  all_goals omega
+
+theorem eraseZeros_seq : ∀ s t : Stream, eraseZeros s = eraseZeros t → seq s t
+  | snil, snil, _ => seq_refl snil
+  | snil, scons n t, h => by
+      cases n with
+      | zero =>
+          apply seq_zero_r_intro
+          exact eraseZeros_seq snil t h
+      | succ n =>
+          simp [eraseZeros] at h
+  | scons n s, snil, h => by
+      cases n with
+      | zero =>
+          apply seq_zero_l_intro
+          exact eraseZeros_seq s snil h
+      | succ n =>
+          simp [eraseZeros] at h
+  | scons n s, scons m t, h => by
+      cases n with
+      | zero =>
+          apply seq_zero_l_intro
+          exact eraseZeros_seq s (scons m t) h
+      | succ n =>
+          cases m with
+          | zero =>
+              apply seq_zero_r_intro
+              exact eraseZeros_seq (scons (n + 1) s) t h
+          | succ m =>
+              simp [eraseZeros] at h
+              rcases h with ⟨hn, htail⟩
+              subst m
+              exact seq_cons_intro (n + 1) (eraseZeros_seq s t htail)
+termination_by s t _ => streamSize s + streamSize t
+decreasing_by
+  simp_wf
+  all_goals repeat rw [streamSize_scons]
+  all_goals repeat rw [streamSize_snil]
+  all_goals omega
+
 inductive ZerosStar (p : Rel1 Stream) : Rel1 Stream where
   | base {t : Stream} (h : p t) : ZerosStar p t
   | step {t : Stream} (h : ZerosStar p t) : ZerosStar p (scons 0 t)
@@ -182,9 +298,170 @@ theorem infzeros_or_finzeros (s : Stream) :
     infzeros s ∨ ZerosStar Nonzero s :=
   Or.inr (zerosStar_nonzero_all s)
 
+theorem infzeros_zero {s : Stream} (h : infzeros s) :
+    infzeros (scons 0 s) :=
+  paco_fold ZerosOne Bot1 (scons 0 s) (ZerosOne.step (Or.inl h))
+
+theorem not_infzeros : ∀ s : Stream, infzeros s → False
+  | snil, h => by
+      have hu := paco_unfold ZerosOne zerosOne_mon Bot1 snil h
+      cases hu
+  | scons n s, h => by
+      cases n with
+      | zero =>
+          have hu := paco_unfold ZerosOne zerosOne_mon Bot1 (scons 0 s) h
+          cases hu with
+          | step rel =>
+              cases rel with
+              | inl h => exact not_infzeros s h
+              | inr hbot => cases hbot
+      | succ n =>
+          have hu := paco_unfold ZerosOne zerosOne_mon Bot1 (scons (n + 1) s) h
+          cases hu
+
+theorem gseq_nil : gseq snil snil := by
+  pfold
+  exact GseqStep.fin (ZerosStar.base rfl) (ZerosStar.base rfl) GseqConsOrNil.nil
+
+theorem zero_gseq_l {s t : Stream} (h : gseq s t) :
+    gseq (scons 0 s) t := by
+  have hu := paco2_unfold GseqStep gseqStep_mon Bot2 s t h
+  pfold
+  cases hu with
+  | inf iz1 iz2 => exact GseqStep.inf (infzeros_zero iz1) iz2
+  | fin zs1 zs2 rel => exact GseqStep.fin (ZerosStar.step zs1) zs2 rel
+
+theorem zero_gseq_r {s t : Stream} (h : gseq s t) :
+    gseq s (scons 0 t) := by
+  have hu := paco2_unfold GseqStep gseqStep_mon Bot2 s t h
+  pfold
+  cases hu with
+  | inf iz1 iz2 => exact GseqStep.inf iz1 (infzeros_zero iz2)
+  | fin zs1 zs2 rel => exact GseqStep.fin zs1 (ZerosStar.step zs2) rel
+
+theorem gseq_cons_nonzero (n : Nat) {s t : Stream} (nz : n ≠ 0) (h : gseq s t) :
+    gseq (scons n s) (scons n t) := by
+  pfold
+  exact GseqStep.fin (ZerosStar.base rfl) (ZerosStar.base rfl)
+    (GseqConsOrNil.cons n (Or.inl h) nz)
+
+theorem zerosStar_eraseZeros_eq {base t : Stream}
+    (h : ZerosStar (fun u => u = base) t) :
+    eraseZeros t = eraseZeros base := by
+  induction h with
+  | base h =>
+      subst h
+      rfl
+  | step _ ih => simp [eraseZeros, ih]
+
+theorem zerosStar_size {base t : Stream}
+    (h : ZerosStar (fun u => u = base) t) :
+    streamSize base ≤ streamSize t := by
+  induction h with
+  | base h =>
+      subst h
+      exact Nat.le_refl _
+  | step _ ih =>
+      simp only [streamSize_scons]
+      omega
+
+theorem gseq_eraseZeros : ∀ {s t : Stream}, gseq s t → eraseZeros s = eraseZeros t
+  | s, t, h => by
+      have hu := paco2_unfold GseqStep gseqStep_mon Bot2 s t h
+      cases hu with
+      | inf iz1 _iz2 => exact False.elim (not_infzeros s iz1)
+      | fin zs1 zs2 rel =>
+          have e1 := zerosStar_eraseZeros_eq zs1
+          have e2 := zerosStar_eraseZeros_eq zs2
+          cases rel with
+          | nil =>
+              rw [e1, e2]
+          | cons n rel nz =>
+              cases rel with
+              | inl hg =>
+                  have tail := gseq_eraseZeros hg
+                  rw [e1, e2]
+                  simp [eraseZeros, nz, tail]
+              | inr hbot => cases hbot
+termination_by s t _ => streamSize s + streamSize t
+decreasing_by
+  simp_wf
+  all_goals repeat rw [streamSize_scons]
+  all_goals repeat rw [streamSize_snil]
+  all_goals
+    have hs1 := zerosStar_size zs1
+    have hs2 := zerosStar_size zs2
+    repeat rw [streamSize_scons] at hs1
+    repeat rw [streamSize_scons] at hs2
+    repeat rw [streamSize_snil] at hs1
+    repeat rw [streamSize_snil] at hs2
+    omega
+
+theorem eraseZeros_gseq : ∀ s t : Stream, eraseZeros s = eraseZeros t → gseq s t
+  | snil, snil, _ => gseq_nil
+  | snil, scons n t, h => by
+      cases n with
+      | zero =>
+          apply zero_gseq_r
+          exact eraseZeros_gseq snil t h
+      | succ n =>
+          simp [eraseZeros] at h
+  | scons n s, snil, h => by
+      cases n with
+      | zero =>
+          apply zero_gseq_l
+          exact eraseZeros_gseq s snil h
+      | succ n =>
+          simp [eraseZeros] at h
+  | scons n s, scons m t, h => by
+      cases n with
+      | zero =>
+          apply zero_gseq_l
+          exact eraseZeros_gseq s (scons m t) h
+      | succ n =>
+          cases m with
+          | zero =>
+              apply zero_gseq_r
+              exact eraseZeros_gseq (scons (n + 1) s) t h
+          | succ m =>
+              simp [eraseZeros] at h
+              rcases h with ⟨hn, htail⟩
+              subst m
+              exact gseq_cons_nonzero (n + 1) (Nat.succ_ne_zero n)
+                (eraseZeros_gseq s t htail)
+termination_by s t _ => streamSize s + streamSize t
+decreasing_by
+  simp_wf
+  all_goals repeat rw [streamSize_scons]
+  all_goals repeat rw [streamSize_snil]
+  all_goals omega
+
+theorem nonzero_not_infzeros {s : Stream}
+    (_zst : ZerosStar Nonzero s) (inf : infzeros s) :
+    False :=
+  not_infzeros s inf
+
+theorem seq_infzeros_imply {s t : Stream}
+    (_r : seq s t) (iz : infzeros s) :
+    infzeros t :=
+  False.elim (not_infzeros s iz)
+
+theorem seq_zeros_star_imply {s t : Stream}
+    (_r : seq s t) (_zs : ZerosStar Nonzero s) :
+    ZerosStar Nonzero t :=
+  zerosStar_nonzero_all t
+
 theorem seq_infzeros_or_finzeros {s t : Stream} (_h : seq s t) :
     (infzeros s ∧ infzeros t) ∨ (ZerosStar Nonzero s ∧ ZerosStar Nonzero t) :=
   Or.inr ⟨zerosStar_nonzero_all s, zerosStar_nonzero_all t⟩
+
+theorem seq_implies_gseq {s t : Stream} (h : seq s t) :
+    gseq s t :=
+  eraseZeros_gseq s t (seq_eraseZeros h)
+
+theorem gseq_implies_seq {s t : Stream} (h : gseq s t) :
+    seq s t :=
+  eraseZeros_seq s t (gseq_eraseZeros h)
 
 theorem gseq_cons_or_nil_nonzero_l {r : Rel2 (fun _ : Stream => Stream)} {s t : Stream}
     (h : GseqConsOrNil r s t) :
@@ -199,6 +476,38 @@ theorem gseq_cons_or_nil_nonzero_r {r : Rel2 (fun _ : Stream => Stream)} {s t : 
   cases h with
   | nil => exact Nonzero.nil
   | cons n _ nz => exact Nonzero.cons nz
+
+theorem nonzero_zero_false {s : Stream} (h : Nonzero (scons 0 s)) :
+    False := by
+  cases h with
+  | cons hz => exact hz rfl
+
+theorem zerosStar_nonzero_uniq {s t1 t2 : Stream}
+    (zs1 : ZerosStar (fun x => x = t1) s)
+    (zs2 : ZerosStar (fun x => x = t2) s)
+    (nz1 : Nonzero t1) (nz2 : Nonzero t2) :
+    t1 = t2 := by
+  induction zs1 generalizing t2 with
+  | base h1 =>
+      subst h1
+      cases zs2 with
+      | base h2 => exact h2
+      | step _ => exact False.elim (nonzero_zero_false nz1)
+  | step zs1 ih =>
+      cases zs2 with
+      | base h2 =>
+          subst h2
+          exact False.elim (nonzero_zero_false nz2)
+      | step zs2 =>
+          exact ih zs2 nz2
+
+theorem gseq_trans {l r g : Stream} (gl : gseq l g) (gr : gseq g r) :
+    gseq l r :=
+  eraseZeros_gseq l r ((gseq_eraseZeros gl).trans (gseq_eraseZeros gr))
+
+theorem seq_trans {l r g : Stream} (gl : seq l g) (gr : seq g r) :
+    seq l r :=
+  eraseZeros_seq l r ((seq_eraseZeros gl).trans (seq_eraseZeros gr))
 
 theorem pclearbot_test1 (x y : Stream)
     (_h : upaco2 SeqStep Bot2 x y) :
