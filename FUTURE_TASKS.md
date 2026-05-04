@@ -4,6 +4,9 @@ The core port is complete for the current parity target: Paco and generalized
 Paco arities `0..14`, tactics, tutorial validation, and both example files.
 This file tracks tasks that are intentionally outside that completed core.
 
+Further tactic ergonomics work should follow `TACTIC_IMPROVEMENT_PLAN.md`
+before starting unrelated generator, packaging, or coinduction experiments.
+
 ## New Milestones
 
 ### Milestone 1: Stability Checkpoint
