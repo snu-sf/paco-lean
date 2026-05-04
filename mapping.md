@@ -126,7 +126,7 @@ From `paco2.v` to `Paco/Paco2.lean`:
 | `paco2_fold` | `paco2_fold` |
 | `_paco2_unfold` | `paco2_unfold'` |
 | `paco2_unfold` | `paco2_unfold` |
-| `paco2_inst` | `Paco.paco2Inst` (instance for `PacoClass`, in `Paco/Tactic.lean`) |
+| `paco2_inst` | direct dispatch through `paco2_*` lemmas in `Paco/Tactic.lean` |
 
 ## Tactics
 
@@ -145,31 +145,21 @@ From `pacotac.v` / `pacotac_internal.v` to `Paco/Tactic.lean`:
 | `pfold_reverse` | `pfold_reverse` |
 | `pstep_reverse` | `pstep_reverse` |
 | `punfold_reverse H` | `punfold_reverse H` |
-| `pcofix CIH using lemma with r` | `pcofix CIH [with r]`, plus arity-fixed `pcofix1 CIH [with r]` and `pcofix2 CIH [with r]` |
+| `pcofix CIH using lemma with r` | `pcofix CIH [with r]`, plus arity-fixed `pcofix0` ... `pcofix14`; the `using lemma` modifier is future work |
 
 `pacotac.v` is also home to Rocq's `paco_class` typeclass (the
-`pacoacc`/`pacomult`/`pacofold`/`pacounfold` bundle that drives the
-above Ltac dispatch).  In Lean it is `Paco.PacoClass`, with instances
-`Paco.pacoInst` (arity 1) and `Paco.paco2Inst` (arity 2) defined in
-`Paco/Tactic.lean`. Lean uses `Prop` for the `*Typ` fields because `Prop`
-is its own sort; each `*Typ` field is the theorem statement, and each
-corresponding `*` field is its proof.
+`pacoacc`/`pacomult`/`pacofold`/`pacounfold` bundle that drives Ltac
+dispatch).  The Lean port intentionally keeps tactic dispatch direct:
+`pfold`, `pmult`, `punfold`, `pcofix`, and the reverse forms try concrete
+`pacoN_*` lemmas for arities `14` down to `0`, with `pmonauto` solving common
+monotonicity side goals. A future `PacoClass`-style extension point is tracked
+in `FUTURE_WORK.md`, but it is not active API.
 
-The high-level tactics (`pfold`, `pmult`, `punfold`, `pcofix`, …) in
-the Lean port currently dispatch via `first | … paco2_… | … paco_…`
-rather than going through `PacoClass`, mirroring the Rocq Ltac's effect
-without paying typeclass-search cost. This direct form also lets `apply`
-unify against concrete lemma heads before solving side goals such as
-monotonicity, whereas a projection such as `PacoClass.pacoFold` must be
-elaborated before the goal determines the instance. `PacoClass` is provided so
-that clients can extend the surface uniformly (e.g. arity-3+ instances) and to
-keep API parity with Rocq.
-
-`pcofix CIH` tries `pcofix2` first, then `pcofix1`.  Each of the three
-forms also accepts `with r` to name the introduced relation parameter.
-The `using lem` clause from Rocq's `pcofix CIH using lem with r` is not
-yet ported as a standalone modifier; for arity 1/2 the dispatched
-defaults are sufficient.
+`pcofix CIH` tries arity-specific `pcofixN` wrappers for `N = 14..0`.  Each
+form also accepts `with r` to name the introduced relation parameter. The
+`using lem` clause from Rocq's `pcofix CIH using lem with r` is not ported as a
+standalone modifier; it remains future work if examples need Rocq's full
+context-generalizing workflow.
 
 ## Generalized Paco Arity 2
 
@@ -277,11 +267,12 @@ From `gpacotac.v` to `Paco/GpacoTactic.lean`:
 | `gpaco` | `gpaco` |
 | `guclo H` | `guclo H` |
 | `glecpn` | `glecpn` |
-| `gcofix CIH with r` | `gcofix CIH [with r]`, plus arity-fixed `gcofix2 CIH [with r]` |
+| `gcofix CIH with r` | `gcofix CIH [with r]`, plus arity-fixed `gcofix0` ... `gcofix14` |
 
-The Lean generalized-paco tactics are arity-2 wrappers around the corresponding
-`gpaco2_*` and `cpn2_*` lemmas. They use `pmonauto` for monotonicity and
-compatibility side goals where Rocq uses the `paco` hint database.
+The Lean generalized-paco tactics dispatch over all supported arities `0..14`
+using the corresponding `gpacoN_*` and `cpnN_*` lemmas. They use `pmonauto` for
+monotonicity and compatibility side goals where Rocq uses the `paco` hint
+database.
 
 ## Tutorial Validation
 
@@ -312,8 +303,8 @@ the mutual unary encoding without relying on a separate coinductive feature.
 
 - Full context-generalizing Rocq `pcofix`/`gcofix` behavior (including the
   `using lem` modifier and Rocq's hypothesis revert/intro plumbing) is future
-  work. The Lean tactics cover the arity-1/2 and arity-2 accumulation forms used
-  by the current port.
+  work. The Lean tactics cover the direct accumulation forms for arities
+  `0..14`.
 - Additional upstream examples beyond the core tutorial validation are future
   work.
 
@@ -321,10 +312,8 @@ See `FUTURE_WORK.md` for the complete follow-up list.
 
 ## Already Ported (delta vs. earlier audits)
 
-- `paco_class` typeclass + `paco{1,2}_inst` Global Instances (now
-  `Paco.PacoClass`, `Paco.pacoInst`, `Paco.paco2Inst` in
-  `Paco/Tactic.lean`).
-- `pcofix` is no longer arity-2-only: `pcofix1 CIH`, `pcofix2 CIH`,
-  unified `pcofix CIH`, plus `with r` forms for each.
-- `gpacotac.v`'s arity-2 wrappers `ginit`, `gunfoldbot`, `gpaco`, `glecpn`,
-  and `gcofix CIH [with r]` are present in `Paco/GpacoTactic.lean`.
+- Paco tactics dispatch over arities `0..14`: `pfold`, `pstep`, `punfold`,
+  `pmult`, `pclearbot`, `pdestruct`, `pinversion`, and `pcofix`.
+- Generalized Paco tactics dispatch over arities `0..14`: `ginit`, `gbase`,
+  `gclo`, `grclo`, `gstep`, `gfinal`, `gunfold`, `gunfoldbot`, `gupaco`,
+  `gpaco`, `guclo`, `glecpn`, and `gcofix`.

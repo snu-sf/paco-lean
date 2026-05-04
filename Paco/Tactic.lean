@@ -1,71 +1,82 @@
-import Paco.Paco2
+import Paco.PacoAll
 
 namespace Paco
-
-/-- Lean port of Rocq's `paco_class` (in `pacotac_internal.v`).
-A bundle of the four key lemmas associated with a paco-shaped goal,
-indexed by the goal proposition `A`.  Concrete `paco{n}` instances live
-just below; tactics like `pfold`/`pmult`/`punfold` may dispatch through
-this class instead of pattern-matching on the goal. -/
--- class PacoClass (A : Prop) where
---   pacoAccTyp : Prop
---   pacoAcc : pacoAccTyp
---   pacoMultTyp : Prop
---   pacoMult : pacoMultTyp
---   pacoFoldTyp : Prop
---   pacoFold : pacoFoldTyp
---   pacoUnfoldTyp : Prop
---   pacoUnfold : pacoUnfoldTyp
-
--- /-- Arity-1 instance — port of Rocq's `paco1_inst`. -/
--- instance pacoInst {α : Sort u} (gf : Rel1 α → Rel1 α) (r : Rel1 α) (x : α) :
---     PacoClass (paco gf r x) where
---   pacoAccTyp :=
---     ∀ l r, (∀ rr, r <1= rr → l <1= rr → l <1= paco gf rr) → l <1= paco gf r
---   pacoAcc := paco_acc gf
---   pacoMultTyp := ∀ r, paco gf (paco gf r) <1= paco gf r
---   pacoMult := paco_mult gf
---   pacoFoldTyp := ∀ r, gf (upaco gf r) <1= paco gf r
---   pacoFold := paco_fold gf
---   pacoUnfoldTyp := Monotone1 gf → ∀ r, paco gf r <1= gf (upaco gf r)
---   pacoUnfold := paco_unfold gf
-
--- /-- Arity-2 instance — port of Rocq's `paco2_inst`. -/
--- instance paco2Inst {α : Sort u} {β : α → Sort v}
---     (gf : Rel2 β → Rel2 β) (r : Rel2 β) (x : α) (y : β x) :
---     PacoClass (paco2 gf r x y) where
---   pacoAccTyp :=
---     ∀ l r, (∀ rr, r <2= rr → l <2= rr → l <2= paco2 gf rr) → l <2= paco2 gf r
---   pacoAcc := paco2_acc gf
---   pacoMultTyp := ∀ r, paco2 gf (paco2 gf r) <2= paco2 gf r
---   pacoMult := paco2_mult gf
---   pacoFoldTyp := ∀ r, gf (upaco2 gf r) <2= paco2 gf r
---   pacoFold := paco2_fold gf
---   pacoUnfoldTyp := Monotone2 gf → ∀ r, paco2 gf r <2= gf (upaco2 gf r)
---   pacoUnfold := paco2_unfold gf
 
 macro "pmonauto" : tactic =>
   `(tactic|
     first
     | assumption
-    | solve_by_elim [Paco.paco_mon, Paco.paco2_mon, Paco.upaco2_mon]
+    | solve_by_elim [
+        Paco.paco0_mon, Paco.upaco0_mon, Paco.paco1_mon, Paco.upaco1_mon,
+        Paco.paco2_mon, Paco.upaco2_mon, Paco.paco3_mon, Paco.upaco3_mon,
+        Paco.paco4_mon, Paco.upaco4_mon, Paco.paco5_mon, Paco.upaco5_mon,
+        Paco.paco6_mon, Paco.upaco6_mon, Paco.paco7_mon, Paco.upaco7_mon,
+        Paco.paco8_mon, Paco.upaco8_mon, Paco.paco9_mon, Paco.upaco9_mon,
+        Paco.paco10_mon, Paco.upaco10_mon, Paco.paco11_mon, Paco.upaco11_mon,
+        Paco.paco12_mon, Paco.upaco12_mon, Paco.paco13_mon, Paco.upaco13_mon,
+        Paco.paco14_mon, Paco.upaco14_mon]
     | repeat intro
       first
       | assumption
       | contradiction
-      | solve_by_elim [Paco.paco_mon, Paco.paco2_mon, Paco.upaco2_mon]
+      | solve_by_elim [
+          Paco.paco0_mon, Paco.upaco0_mon, Paco.paco1_mon, Paco.upaco1_mon,
+          Paco.paco2_mon, Paco.upaco2_mon, Paco.paco3_mon, Paco.upaco3_mon,
+          Paco.paco4_mon, Paco.upaco4_mon, Paco.paco5_mon, Paco.upaco5_mon,
+          Paco.paco6_mon, Paco.upaco6_mon, Paco.paco7_mon, Paco.upaco7_mon,
+          Paco.paco8_mon, Paco.upaco8_mon, Paco.paco9_mon, Paco.upaco9_mon,
+          Paco.paco10_mon, Paco.upaco10_mon, Paco.paco11_mon, Paco.upaco11_mon,
+          Paco.paco12_mon, Paco.upaco12_mon, Paco.paco13_mon, Paco.upaco13_mon,
+          Paco.paco14_mon, Paco.upaco14_mon]
       | cases ‹_ ∨ _› <;>
           first
           | assumption
-          | left; solve_by_elim [Paco.paco_mon, Paco.paco2_mon, Paco.upaco2_mon]
-          | right; solve_by_elim [Paco.paco_mon, Paco.paco2_mon, Paco.upaco2_mon]
-          | solve_by_elim [Paco.paco_mon, Paco.paco2_mon, Paco.upaco2_mon])
+          | left; solve_by_elim [
+              Paco.paco0_mon, Paco.upaco0_mon, Paco.paco1_mon, Paco.upaco1_mon,
+              Paco.paco2_mon, Paco.upaco2_mon, Paco.paco3_mon, Paco.upaco3_mon,
+              Paco.paco4_mon, Paco.upaco4_mon, Paco.paco5_mon, Paco.upaco5_mon,
+              Paco.paco6_mon, Paco.upaco6_mon, Paco.paco7_mon, Paco.upaco7_mon,
+              Paco.paco8_mon, Paco.upaco8_mon, Paco.paco9_mon, Paco.upaco9_mon,
+              Paco.paco10_mon, Paco.upaco10_mon, Paco.paco11_mon, Paco.upaco11_mon,
+              Paco.paco12_mon, Paco.upaco12_mon, Paco.paco13_mon, Paco.upaco13_mon,
+              Paco.paco14_mon, Paco.upaco14_mon]
+          | right; solve_by_elim [
+              Paco.paco0_mon, Paco.upaco0_mon, Paco.paco1_mon, Paco.upaco1_mon,
+              Paco.paco2_mon, Paco.upaco2_mon, Paco.paco3_mon, Paco.upaco3_mon,
+              Paco.paco4_mon, Paco.upaco4_mon, Paco.paco5_mon, Paco.upaco5_mon,
+              Paco.paco6_mon, Paco.upaco6_mon, Paco.paco7_mon, Paco.upaco7_mon,
+              Paco.paco8_mon, Paco.upaco8_mon, Paco.paco9_mon, Paco.upaco9_mon,
+              Paco.paco10_mon, Paco.upaco10_mon, Paco.paco11_mon, Paco.upaco11_mon,
+              Paco.paco12_mon, Paco.upaco12_mon, Paco.paco13_mon, Paco.upaco13_mon,
+              Paco.paco14_mon, Paco.upaco14_mon]
+          | solve_by_elim [
+              Paco.paco0_mon, Paco.upaco0_mon, Paco.paco1_mon, Paco.upaco1_mon,
+              Paco.paco2_mon, Paco.upaco2_mon, Paco.paco3_mon, Paco.upaco3_mon,
+              Paco.paco4_mon, Paco.upaco4_mon, Paco.paco5_mon, Paco.upaco5_mon,
+              Paco.paco6_mon, Paco.upaco6_mon, Paco.paco7_mon, Paco.upaco7_mon,
+              Paco.paco8_mon, Paco.upaco8_mon, Paco.paco9_mon, Paco.upaco9_mon,
+              Paco.paco10_mon, Paco.upaco10_mon, Paco.paco11_mon, Paco.upaco11_mon,
+              Paco.paco12_mon, Paco.upaco12_mon, Paco.paco13_mon, Paco.upaco13_mon,
+              Paco.paco14_mon, Paco.upaco14_mon])
 
 macro "pfold" : tactic =>
   `(tactic|
     first
+    | apply Paco.paco14_fold
+    | apply Paco.paco13_fold
+    | apply Paco.paco12_fold
+    | apply Paco.paco11_fold
+    | apply Paco.paco10_fold
+    | apply Paco.paco9_fold
+    | apply Paco.paco8_fold
+    | apply Paco.paco7_fold
+    | apply Paco.paco6_fold
+    | apply Paco.paco5_fold
+    | apply Paco.paco4_fold
+    | apply Paco.paco3_fold
     | apply Paco.paco2_fold
-    | apply Paco.paco_fold)
+    | apply Paco.paco1_fold
+    | apply Paco.paco0_fold)
 
 macro "pstep" : tactic =>
   `(tactic| pfold)
@@ -73,22 +84,61 @@ macro "pstep" : tactic =>
 macro "pmult" : tactic =>
   `(tactic|
     first
+    | apply Paco.paco14_mult_strong
+    | apply Paco.paco13_mult_strong
+    | apply Paco.paco12_mult_strong
+    | apply Paco.paco11_mult_strong
+    | apply Paco.paco10_mult_strong
+    | apply Paco.paco9_mult_strong
+    | apply Paco.paco8_mult_strong
+    | apply Paco.paco7_mult_strong
+    | apply Paco.paco6_mult_strong
+    | apply Paco.paco5_mult_strong
+    | apply Paco.paco4_mult_strong
+    | apply Paco.paco3_mult_strong
     | apply Paco.paco2_mult_strong
-    | apply Paco.paco_mult_strong)
+    | apply Paco.paco1_mult_strong
+    | apply Paco.paco0_mult_strong)
 
 syntax "punfold " ident : tactic
 macro_rules
   | `(tactic| punfold $h:ident) =>
       `(tactic|
         first
+        | replace $h := Paco.paco14_unfold _ (by pmonauto) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco13_unfold _ (by pmonauto) _ _ _ _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco12_unfold _ (by pmonauto) _ _ _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco11_unfold _ (by pmonauto) _ _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco10_unfold _ (by pmonauto) _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco9_unfold _ (by pmonauto) _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco8_unfold _ (by pmonauto) _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco7_unfold _ (by pmonauto) _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco6_unfold _ (by pmonauto) _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco5_unfold _ (by pmonauto) _ _ _ _ _ _ $h
+        | replace $h := Paco.paco4_unfold _ (by pmonauto) _ _ _ _ _ $h
+        | replace $h := Paco.paco3_unfold _ (by pmonauto) _ _ _ _ $h
         | replace $h := Paco.paco2_unfold _ (by pmonauto) _ _ _ $h
-        | replace $h := Paco.paco_unfold _ (by pmonauto) _ _ $h)
+        | replace $h := Paco.paco1_unfold _ (by pmonauto) _ _ $h
+        | replace $h := Paco.paco0_unfold _ (by pmonauto) _ $h)
 
 macro "pfold_reverse" : tactic =>
   `(tactic|
     first
+    | apply Paco.paco14_unfold <;> try pmonauto
+    | apply Paco.paco13_unfold <;> try pmonauto
+    | apply Paco.paco12_unfold <;> try pmonauto
+    | apply Paco.paco11_unfold <;> try pmonauto
+    | apply Paco.paco10_unfold <;> try pmonauto
+    | apply Paco.paco9_unfold <;> try pmonauto
+    | apply Paco.paco8_unfold <;> try pmonauto
+    | apply Paco.paco7_unfold <;> try pmonauto
+    | apply Paco.paco6_unfold <;> try pmonauto
+    | apply Paco.paco5_unfold <;> try pmonauto
+    | apply Paco.paco4_unfold <;> try pmonauto
+    | apply Paco.paco3_unfold <;> try pmonauto
     | apply Paco.paco2_unfold <;> try pmonauto
-    | apply Paco.paco_unfold <;> try pmonauto)
+    | apply Paco.paco1_unfold <;> try pmonauto
+    | apply Paco.paco0_unfold <;> try pmonauto)
 
 macro "pstep_reverse" : tactic =>
   `(tactic| pfold_reverse)
@@ -98,12 +148,33 @@ macro_rules
   | `(tactic| punfold_reverse $h:ident) =>
       `(tactic|
         first
+        | replace $h := Paco.paco14_fold _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco13_fold _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco12_fold _ _ _ _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco11_fold _ _ _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco10_fold _ _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco9_fold _ _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco8_fold _ _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco7_fold _ _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco6_fold _ _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco5_fold _ _ _ _ _ _ _ $h
+        | replace $h := Paco.paco4_fold _ _ _ _ _ _ $h
+        | replace $h := Paco.paco3_fold _ _ _ _ _ $h
         | replace $h := Paco.paco2_fold _ _ _ _ $h
-        | replace $h := Paco.paco_fold _ _ _ $h)
+        | replace $h := Paco.paco1_fold _ _ _ $h
+        | replace $h := Paco.paco0_fold _ _ $h)
 
 macro "pclearbot" : tactic =>
-  `(tactic| simp_all [Paco.upaco, Paco.upaco2, Paco.Bot0, Paco.Bot1, Paco.Bot2,
-    Paco.Union0, Paco.Union1, Paco.Union2])
+  `(tactic| simp_all [
+    Paco.upaco0, Paco.upaco1, Paco.upaco2, Paco.upaco3, Paco.upaco4,
+    Paco.upaco5, Paco.upaco6, Paco.upaco7, Paco.upaco8, Paco.upaco9,
+    Paco.upaco10, Paco.upaco11, Paco.upaco12, Paco.upaco13, Paco.upaco14,
+    Paco.Bot0, Paco.Bot1, Paco.Bot2, Paco.Bot3, Paco.Bot4, Paco.Bot5,
+    Paco.Bot6, Paco.Bot7, Paco.Bot8, Paco.Bot9, Paco.Bot10, Paco.Bot11,
+    Paco.Bot12, Paco.Bot13, Paco.Bot14,
+    Paco.Union0, Paco.Union1, Paco.Union2, Paco.Union3, Paco.Union4,
+    Paco.Union5, Paco.Union6, Paco.Union7, Paco.Union8, Paco.Union9,
+    Paco.Union10, Paco.Union11, Paco.Union12, Paco.Union13, Paco.Union14])
 
 syntax "pdestruct " ident : tactic
 macro_rules
@@ -114,6 +185,126 @@ syntax "pinversion " ident : tactic
 macro_rules
   | `(tactic| pinversion $h:ident) =>
       `(tactic| pdestruct $h)
+
+syntax "pcofix14 " ident : tactic
+macro_rules
+  | `(tactic| pcofix14 $cih:ident) =>
+      `(tactic| apply Paco.paco14_acc; intro _ _ $cih)
+
+syntax "pcofix14 " ident " with " ident : tactic
+macro_rules
+  | `(tactic| pcofix14 $cih:ident with $rr:ident) =>
+      `(tactic| apply Paco.paco14_acc; intro $rr _ $cih)
+
+syntax "pcofix13 " ident : tactic
+macro_rules
+  | `(tactic| pcofix13 $cih:ident) =>
+      `(tactic| apply Paco.paco13_acc; intro _ _ $cih)
+
+syntax "pcofix13 " ident " with " ident : tactic
+macro_rules
+  | `(tactic| pcofix13 $cih:ident with $rr:ident) =>
+      `(tactic| apply Paco.paco13_acc; intro $rr _ $cih)
+
+syntax "pcofix12 " ident : tactic
+macro_rules
+  | `(tactic| pcofix12 $cih:ident) =>
+      `(tactic| apply Paco.paco12_acc; intro _ _ $cih)
+
+syntax "pcofix12 " ident " with " ident : tactic
+macro_rules
+  | `(tactic| pcofix12 $cih:ident with $rr:ident) =>
+      `(tactic| apply Paco.paco12_acc; intro $rr _ $cih)
+
+syntax "pcofix11 " ident : tactic
+macro_rules
+  | `(tactic| pcofix11 $cih:ident) =>
+      `(tactic| apply Paco.paco11_acc; intro _ _ $cih)
+
+syntax "pcofix11 " ident " with " ident : tactic
+macro_rules
+  | `(tactic| pcofix11 $cih:ident with $rr:ident) =>
+      `(tactic| apply Paco.paco11_acc; intro $rr _ $cih)
+
+syntax "pcofix10 " ident : tactic
+macro_rules
+  | `(tactic| pcofix10 $cih:ident) =>
+      `(tactic| apply Paco.paco10_acc; intro _ _ $cih)
+
+syntax "pcofix10 " ident " with " ident : tactic
+macro_rules
+  | `(tactic| pcofix10 $cih:ident with $rr:ident) =>
+      `(tactic| apply Paco.paco10_acc; intro $rr _ $cih)
+
+syntax "pcofix9 " ident : tactic
+macro_rules
+  | `(tactic| pcofix9 $cih:ident) =>
+      `(tactic| apply Paco.paco9_acc; intro _ _ $cih)
+
+syntax "pcofix9 " ident " with " ident : tactic
+macro_rules
+  | `(tactic| pcofix9 $cih:ident with $rr:ident) =>
+      `(tactic| apply Paco.paco9_acc; intro $rr _ $cih)
+
+syntax "pcofix8 " ident : tactic
+macro_rules
+  | `(tactic| pcofix8 $cih:ident) =>
+      `(tactic| apply Paco.paco8_acc; intro _ _ $cih)
+
+syntax "pcofix8 " ident " with " ident : tactic
+macro_rules
+  | `(tactic| pcofix8 $cih:ident with $rr:ident) =>
+      `(tactic| apply Paco.paco8_acc; intro $rr _ $cih)
+
+syntax "pcofix7 " ident : tactic
+macro_rules
+  | `(tactic| pcofix7 $cih:ident) =>
+      `(tactic| apply Paco.paco7_acc; intro _ _ $cih)
+
+syntax "pcofix7 " ident " with " ident : tactic
+macro_rules
+  | `(tactic| pcofix7 $cih:ident with $rr:ident) =>
+      `(tactic| apply Paco.paco7_acc; intro $rr _ $cih)
+
+syntax "pcofix6 " ident : tactic
+macro_rules
+  | `(tactic| pcofix6 $cih:ident) =>
+      `(tactic| apply Paco.paco6_acc; intro _ _ $cih)
+
+syntax "pcofix6 " ident " with " ident : tactic
+macro_rules
+  | `(tactic| pcofix6 $cih:ident with $rr:ident) =>
+      `(tactic| apply Paco.paco6_acc; intro $rr _ $cih)
+
+syntax "pcofix5 " ident : tactic
+macro_rules
+  | `(tactic| pcofix5 $cih:ident) =>
+      `(tactic| apply Paco.paco5_acc; intro _ _ $cih)
+
+syntax "pcofix5 " ident " with " ident : tactic
+macro_rules
+  | `(tactic| pcofix5 $cih:ident with $rr:ident) =>
+      `(tactic| apply Paco.paco5_acc; intro $rr _ $cih)
+
+syntax "pcofix4 " ident : tactic
+macro_rules
+  | `(tactic| pcofix4 $cih:ident) =>
+      `(tactic| apply Paco.paco4_acc; intro _ _ $cih)
+
+syntax "pcofix4 " ident " with " ident : tactic
+macro_rules
+  | `(tactic| pcofix4 $cih:ident with $rr:ident) =>
+      `(tactic| apply Paco.paco4_acc; intro $rr _ $cih)
+
+syntax "pcofix3 " ident : tactic
+macro_rules
+  | `(tactic| pcofix3 $cih:ident) =>
+      `(tactic| apply Paco.paco3_acc; intro _ _ $cih)
+
+syntax "pcofix3 " ident " with " ident : tactic
+macro_rules
+  | `(tactic| pcofix3 $cih:ident with $rr:ident) =>
+      `(tactic| apply Paco.paco3_acc; intro $rr _ $cih)
 
 syntax "pcofix2 " ident : tactic
 macro_rules
@@ -128,27 +319,63 @@ macro_rules
 syntax "pcofix1 " ident : tactic
 macro_rules
   | `(tactic| pcofix1 $cih:ident) =>
-      `(tactic| apply Paco.paco_acc; intro _ _ $cih)
+      `(tactic| apply Paco.paco1_acc; intro _ _ $cih)
 
 syntax "pcofix1 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix1 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco_acc; intro $rr _ $cih)
+      `(tactic| apply Paco.paco1_acc; intro $rr _ $cih)
+
+syntax "pcofix0 " ident : tactic
+macro_rules
+  | `(tactic| pcofix0 $cih:ident) =>
+      `(tactic| apply Paco.paco0_acc; intro _ _ $cih)
+
+syntax "pcofix0 " ident " with " ident : tactic
+macro_rules
+  | `(tactic| pcofix0 $cih:ident with $rr:ident) =>
+      `(tactic| apply Paco.paco0_acc; intro $rr _ $cih)
 
 syntax "pcofix " ident : tactic
 macro_rules
   | `(tactic| pcofix $cih:ident) =>
       `(tactic|
         first
+        | pcofix14 $cih
+        | pcofix13 $cih
+        | pcofix12 $cih
+        | pcofix11 $cih
+        | pcofix10 $cih
+        | pcofix9 $cih
+        | pcofix8 $cih
+        | pcofix7 $cih
+        | pcofix6 $cih
+        | pcofix5 $cih
+        | pcofix4 $cih
+        | pcofix3 $cih
         | pcofix2 $cih
-        | pcofix1 $cih)
+        | pcofix1 $cih
+        | pcofix0 $cih)
 
 syntax "pcofix " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix $cih:ident with $rr:ident) =>
       `(tactic|
         first
+        | pcofix14 $cih with $rr
+        | pcofix13 $cih with $rr
+        | pcofix12 $cih with $rr
+        | pcofix11 $cih with $rr
+        | pcofix10 $cih with $rr
+        | pcofix9 $cih with $rr
+        | pcofix8 $cih with $rr
+        | pcofix7 $cih with $rr
+        | pcofix6 $cih with $rr
+        | pcofix5 $cih with $rr
+        | pcofix4 $cih with $rr
+        | pcofix3 $cih with $rr
         | pcofix2 $cih with $rr
-        | pcofix1 $cih with $rr)
+        | pcofix1 $cih with $rr
+        | pcofix0 $cih with $rr)
 
 end Paco

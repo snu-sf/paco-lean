@@ -60,6 +60,9 @@ the tutorial validation.
 - Decide whether deeper Rocq Ltac behavior is worth porting:
   `pcofix CIH using lem with r`, full context-generalizing/revert behavior, and
   hint-database-like automation.
+  Decision for the current port: keep direct all-arity wrappers as the baseline;
+  defer deeper Rocq Ltac emulation until the examples or downstream use require
+  it.
 
 ## Milestone 6: Examples As Acceptance Tests
 

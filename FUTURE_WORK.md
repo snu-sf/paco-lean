@@ -18,17 +18,18 @@ without `sorry`, `admit`, or custom `axiom`.
 - Add a generator validation target that regenerates files and checks that the
   generated output stays buildable.
 
-## Tactic Parity Beyond Arity 2
+## Tactic Ergonomics Beyond Direct Dispatch
 
-- Extend `pfold`, `punfold`, `pmult`, `pcofix`, `ginit`, `gstep`, `gfinal`,
-  `gunfold`, `gunfoldbot`, `gupaco`, `gpaco`, `guclo`, `glecpn`, and `gcofix`
-  to dispatch over all supported arities.
-- Decide whether future all-arity dispatch should stay as direct `first`
-  branches or use `PacoClass`-style typeclass lookup for extensibility.
-- Port the full Rocq `pcofix CIH using lemma with r` behavior if Lean users need
-  custom accumulation lemmas and the same context-generalizing workflow.
-- Port the analogous full `gcofix` context-generalizing behavior if the
-  lightweight arity-2 wrapper becomes insufficient.
+- Keep the current direct `first`-branch tactic dispatch as the baseline for
+  arities `0..14`. It is explicit, fast to elaborate, and matches the generated
+  theorem names.
+- Consider active `PacoClass`-style typeclass dispatch only if external users
+  need extensibility beyond the generated arities.
+- Port the full Rocq `pcofix CIH using lemma with r` behavior only if the
+  examples or downstream code need custom accumulation lemmas and the same
+  context-generalizing workflow.
+- Port the analogous full `gcofix` context-generalizing behavior only if the
+  direct `gcofix` wrappers are too weak for real examples.
 
 ## Rocq Ltac Plumbing And Hints
 
