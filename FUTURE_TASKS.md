@@ -16,12 +16,14 @@ This file tracks tasks that are intentionally outside that completed core.
 
 ### Milestone 2: Tactic Smoke Tests
 
+- Status: implemented in `Paco/TacticSmoke.lean`.
 - Add focused tests for current Rocq-like tactic workflows before changing the
   tactics.
 - Cover common `pfold`/`punfold`/`pmult` and `ginit`/`gstep`/`gfinal` flows.
 - Add failing or pending tests for the ergonomics that are intentionally not
   implemented yet, especially `pcofix ... using ...` and richer `gcofix`
-  setup.
+  setup. Keep those pending cases documented rather than imported as failing
+  declarations until Milestones 3 and 4 start.
 
 ### Milestone 3: `pcofix` Ergonomics
 
