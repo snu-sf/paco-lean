@@ -35,20 +35,20 @@ outside that surface.
 | `pcofix CIH` / `pcofix CIH with r` | `pcofix CIH [with r]` | partial | Direct relation-level behavior plus C4 introduced-local context support. |
 | `pcofix CIH using lem [with r]` | same | partial | Supplied lemma is applied through the C4 context wrapper; arity-2 introduced-local shape is smoke-tested. |
 | `gmonauto` | no direct Rocq tactic | extra | Lean helper for gpaco companion compatibility side goals. |
-| `ginit` | `ginit` | partial | Direct arity dispatch exists; needs validation against Rocq `under_forall` and target-shape behavior. |
-| `gbase` | `gbase` | partial | Direct arity dispatch exists. |
-| `gclo` | `gclo` | partial | Direct arity dispatch exists. |
-| `grclo` | `grclo` | partial | Direct arity dispatch exists. |
-| `gstep` | `gstep` | partial | Direct arity dispatch exists; standard side goals handled by current automation in smoke tests. |
-| `gfinal` | `gfinal` | partial | Direct arity dispatch exists. |
+| `ginit` | `ginit` | covered | Direct arity dispatch plus C5 universal-binder introduction. |
+| `gbase` | `gbase` | covered | Direct arity dispatch plus C5 universal-binder introduction. |
+| `gclo` | `gclo` | partial | Direct arity dispatch plus C5 universal-binder introduction; needs translated closure-script validation. |
+| `grclo` | `grclo` | partial | Direct arity dispatch plus C5 universal-binder introduction; needs translated closure-script validation. |
+| `gstep` | `gstep` | covered | Direct arity dispatch plus C5 universal-binder introduction; standard side goals handled in smoke tests. |
+| `gfinal` | `gfinal` | covered | Direct arity dispatch plus C5 universal-binder introduction. |
 | `gunfold H` | `gunfold H` | partial | Direct arity dispatch exists; relies on current monotonicity automation. |
 | `gunfoldbot H` | `gunfoldbot H` | partial | Direct arity dispatch exists; relies on `gmonauto`. |
-| `gupaco` | `gupaco` | partial | Direct arity dispatch exists. |
-| `gpaco` | `gpaco` | partial | Direct arity dispatch exists. |
-| `guclo H` | `guclo H` | partial | Direct arity dispatch exists; needs more `example_upto`-style parity tests. |
+| `gupaco` | `gupaco` | partial | Direct arity dispatch plus C5 universal-binder introduction; needs translated-script validation. |
+| `gpaco` | `gpaco` | partial | Direct arity dispatch plus C5 universal-binder introduction; needs translated-script validation. |
+| `guclo H` | `guclo H` | partial | Direct arity dispatch plus C5 universal-binder introduction; side-goal automation remains C6. |
 | `glecpn` | `glecpn` | partial | Direct arity dispatch exists. |
 | `gcofix0` ... `gcofix14` | generated `gcofix` through `gpacoN_cofix` | partial | Direct forms exist; Rocq routes through `pcofix` with pre/post processing. |
-| `gcofix CIH` / `gcofix CIH with r` | `gcofix CIH [with r]` | partial | Direct arity dispatch exists; `gcofix_old` fallback not ported. |
+| `gcofix CIH` / `gcofix CIH with r` | `gcofix CIH [with r]` | covered | Direct arity dispatch plus C5 `gcofix_old` alias are smoke-tested. |
 | `gcofix CIH using lem [with r]` | no separate public Rocq syntax, but mirrors pcofix escape hatch | covered | Lean convenience already smoke-tested. |
 | `gupaco_mon H` | no Rocq public tactic found | extra | Lean convenience. |
 | `gpaco_mon H` | no Rocq public tactic found | extra | Lean convenience. |
@@ -69,5 +69,5 @@ outside that surface.
 | generic Rocq `pcofix` arity inference from `lem` type | partial | Lean generic `using` form applies `lem` through C4 context wrapping; tested for arity 2. |
 | `pclearbotH H` | replaced by stronger public `pclearbot` simplification | No separate Lean helper exposed. |
 | Rocq `pinversion H` | covered by public `pinversion` | Implemented as unfold/cases/substitution cleanup. |
-| `gcofix_old` | missing | Milestone C5 decides whether a fallback is still needed in Lean and ports it if proof scripts depend on it. |
-| gpaco target detection through `context[pacoN]` and `context[gpacoN]` | partial | Milestone C5 validates direct dispatch against translated scripts. |
+| `gcofix_old` | covered as alias | Lean exposes the name and routes it through current `gcofix` dispatch. |
+| gpaco target detection through `context[pacoN]` and `context[gpacoN]` | partial | C5 direct dispatch is smoke-tested; C7 validates translated scripts. |

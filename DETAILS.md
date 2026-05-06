@@ -80,6 +80,11 @@ reverting it before the accumulation lemma and restoring the original local
 names afterward. The remaining Rocq gap is full `paco_preN` sigma packaging for
 every `pcofix; intros` shape.
 
+Gpaco target tactics mirror the same binder-introduction convention where Rocq
+uses `under_forall`: `ginit`, `gbase`, `gclo`, `grclo`, `gstep`, `gfinal`,
+`gupaco`, `gpaco`, and `guclo` introduce surface binders before dispatch.
+`gcofix_old` is available as a compatibility alias for current `gcofix`.
+
 The automation layer stays intentionally small. `pmonauto` covers Paco
 monotonicity and simple inclusion goals. `gmonauto` extends it on the gpaco
 side with generated companion-compatibility lemmas such as `cpn2_wcompat`, so

@@ -82,8 +82,8 @@ that with generated companion-compatibility lemmas for gpaco setup.
 For the current Rocq-compatibility tactic track, see
 `TACTIC_IMPROVEMENT_PLAN.md` and `TACTIC_COMPATIBILITY_MATRIX.md`. Those files
 distinguish already implemented wrappers from remaining Rocq helper roles such
-as full `paco_preN`/`paco_postN` sigma packaging, gpaco cofix fallback behavior,
-and full `eauto with paco` behavior.
+as full `paco_preN`/`paco_postN` sigma packaging, gpaco closure-script
+validation, and full `eauto with paco` behavior.
 
 The current theorem-selection decision is to keep generated direct dispatch as
 the Lean replacement for Rocq `paco_class` on arities `0..14`.
@@ -92,6 +92,9 @@ now introduce universal binders before arity dispatch, while `pclearbot` and
 `pinversion` cover the tested public roles of Rocq `pclearbotH` and inversion.
 Paco `pcofix` forms also preserve existing local context around accumulation
 lemma application, covering the common introduced-local proof shape.
+Gpaco target tactics now follow the same surface-binder convention for
+`ginit`, `gbase`, `gclo`, `grclo`, `gstep`, `gfinal`, `gupaco`, `gpaco`, and
+`guclo`; `gcofix_old` is available as a compatibility alias.
 
 ## Tutorial And Examples
 

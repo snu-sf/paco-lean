@@ -263,6 +263,36 @@ theorem smoke_ginit_gstep (n : Nat) :
   exact ExampleUpto.SimGen.cons n (by
     gstep)
 
+theorem smoke_ginit_under_forall :
+    ∀ n : Nat,
+      ExampleUpto.sim
+        (ExampleUpto.Stream.scons n ExampleUpto.Stream.snil)
+        (ExampleUpto.Stream.scons n ExampleUpto.Stream.snil) := by
+  have hmon : Monotone2 ExampleUpto.SimGen := ExampleUpto.simGen_mon
+  ginit
+  rename_i n
+  gstep
+  exact ExampleUpto.SimGen.cons n (by
+    gstep)
+
+theorem smoke_gfinal_under_forall :
+    ∀ s t : ExampleUpto.Stream,
+      (h : ExampleUpto.sim s t) →
+        gpaco2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen) Bot2 Bot2 s t := by
+  have hmon : Monotone2 ExampleUpto.SimGen := ExampleUpto.simGen_mon
+  gfinal
+  rename_i _s _t h
+  right
+  exact h
+
+theorem smoke_gbase_under_forall :
+    ∀ s t : ExampleUpto.Stream,
+      (h : @Bot2 ExampleUpto.Stream (fun _ => ExampleUpto.Stream) s t) →
+        gpaco2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen) Bot2 Bot2 s t := by
+  gbase
+  rename_i _s _t h
+  exact h
+
 theorem smoke_gunfoldbot
     (h : gpaco2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen) Bot2 Bot2
       ExampleUpto.Stream.snil ExampleUpto.Stream.snil) :
@@ -277,6 +307,30 @@ theorem smoke_gcofix_with :
   intro r
   have hmon : Monotone2 ExampleUpto.SimGen := ExampleUpto.simGen_mon
   gcofix CIH with rr
+  intro sl sr h
+  cases h with
+  | intro rel0 rel1 =>
+      punfold rel0
+      cases rel0 with
+      | nil =>
+          gbase
+          exact rel1
+      | cons n rel =>
+          gstep
+          exact ExampleUpto.SimGen.cons n (by
+            cases rel with
+            | inl rel =>
+                gbase
+                exact CIH _ _ (ExampleUpto.PrefixC.intro rel rel1)
+            | inr hbot =>
+                cases hbot)
+
+theorem smoke_gcofix_old_with :
+    LeTrans2 ExampleUpto.PrefixC
+      (gupaco2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen)) := by
+  intro r
+  have hmon : Monotone2 ExampleUpto.SimGen := ExampleUpto.simGen_mon
+  gcofix_old CIH with rr
   intro sl sr h
   cases h with
   | intro rel0 rel1 =>

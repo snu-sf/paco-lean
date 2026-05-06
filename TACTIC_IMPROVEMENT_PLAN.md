@@ -144,6 +144,8 @@ rather than a rewrite of the working context wrapper.
 
 ## Milestone C5: Gpaco Public Tactic Semantics
 
+Status: done for the public target-dispatch slice on 2026-05-06.
+
 - Align `ginit`, `gbase`, `gclo`, `grclo`, `gstep`, `gfinal`, `gupaco`,
   `gpaco`, `guclo`, and `glecpn` with the Rocq target-shape dispatch behavior.
 - Revisit the current direct implementations that try arities `14` down to `0`
@@ -152,6 +154,14 @@ rather than a rewrite of the working context wrapper.
 - Port or replace the public behavior of `gcofix` and `gcofix_old`, including
   target detection and the standard side goal solved by `eauto with paco`.
 - Preserve current explicit `gcofixN` and `gcofix ... using ...` forms.
+
+Decision: keep generated direct dispatch, but add the practical Rocq
+`under_forall` effect to the public gpaco target tactics that use it in Rocq:
+`ginit`, `gbase`, `gclo`, `grclo`, `gstep`, `gfinal`, `gupaco`, `gpaco`, and
+`guclo`. This preserves relation-level uses while accepting surface-`forall`
+goals. Lean now also exposes `gcofix_old` as a compatibility alias for the
+current `gcofix` dispatch. Smoke tests cover the new `ginit`, `gfinal`,
+`gbase`, and `gcofix_old` behavior.
 
 ## Milestone C6: Paco Hint Automation Parity
 
