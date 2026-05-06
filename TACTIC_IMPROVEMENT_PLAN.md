@@ -92,6 +92,8 @@ example smoke tests continue to cover arity `2`.
 
 ## Milestone C3: Paco Public Tactic Semantics
 
+Status: done on 2026-05-06.
+
 - Port or replace the user-visible role of `under_forall`, `repeat red`, and
   marked-context reversion for `pfold`, `pstep`, `pmult`, and reverse tactics.
 - Improve `pclearbot` toward Rocq's `pclearbotH` behavior, including targeted
@@ -100,6 +102,15 @@ example smoke tests continue to cover arity `2`.
   inversion behavior that matters for example proofs.
 - Keep existing successful smoke tests stable while adding narrower tests for
   the new behavior.
+
+Decision: implement the public C3 behavior directly in the Lean tactics without
+porting Rocq's internal marker tactics. `pfold`, `pstep`, `pmult`,
+`pfold_reverse`, and `pstep_reverse` now introduce universal binders before
+arity dispatch, matching the practical `under_forall` effect. `pclearbot`
+unfolds the core `upaco` and `UnionRelN` definitions as well as the arity
+wrappers, which covers the tested `pclearbotH` cleanup role. `pinversion` now
+uses its own unfold/cases/substitution cleanup sequence instead of aliasing
+`pdestruct`.
 
 ## Milestone C4: Paco Cofix Context Machinery
 

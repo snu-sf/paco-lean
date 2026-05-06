@@ -59,7 +59,7 @@ macro "pmonauto" : tactic =>
               Paco.paco12_mon, Paco.upaco12_mon, Paco.paco13_mon, Paco.upaco13_mon,
               Paco.paco14_mon, Paco.upaco14_mon])
 
-macro "pfold" : tactic =>
+macro "_paco_pfold_dispatch" : tactic =>
   `(tactic|
     first
     | apply Paco.paco14_fold
@@ -78,10 +78,13 @@ macro "pfold" : tactic =>
     | apply Paco.paco1_fold
     | apply Paco.paco0_fold)
 
+macro "pfold" : tactic =>
+  `(tactic| (intros; _paco_pfold_dispatch))
+
 macro "pstep" : tactic =>
   `(tactic| pfold)
 
-macro "pmult" : tactic =>
+macro "_paco_pmult_dispatch" : tactic =>
   `(tactic|
     first
     | apply Paco.paco14_mult_strong
@@ -99,6 +102,9 @@ macro "pmult" : tactic =>
     | apply Paco.paco2_mult_strong
     | apply Paco.paco1_mult_strong
     | apply Paco.paco0_mult_strong)
+
+macro "pmult" : tactic =>
+  `(tactic| (intros; _paco_pmult_dispatch))
 
 syntax "punfold " ident : tactic
 macro_rules
@@ -121,7 +127,7 @@ macro_rules
         | replace $h := Paco.paco1_unfold _ (by pmonauto) _ _ $h
         | replace $h := Paco.paco0_unfold _ (by pmonauto) _ $h)
 
-macro "pfold_reverse" : tactic =>
+macro "_paco_pfold_reverse_dispatch" : tactic =>
   `(tactic|
     first
     | apply Paco.paco14_unfold <;> try pmonauto
@@ -139,6 +145,9 @@ macro "pfold_reverse" : tactic =>
     | apply Paco.paco2_unfold <;> try pmonauto
     | apply Paco.paco1_unfold <;> try pmonauto
     | apply Paco.paco0_unfold <;> try pmonauto)
+
+macro "pfold_reverse" : tactic =>
+  `(tactic| (intros; _paco_pfold_reverse_dispatch))
 
 macro "pstep_reverse" : tactic =>
   `(tactic| pfold_reverse)
@@ -166,6 +175,7 @@ macro_rules
 
 macro "pclearbot" : tactic =>
   `(tactic| simp_all [
+    Paco.upaco,
     Paco.upaco0, Paco.upaco1, Paco.upaco2, Paco.upaco3, Paco.upaco4,
     Paco.upaco5, Paco.upaco6, Paco.upaco7, Paco.upaco8, Paco.upaco9,
     Paco.upaco10, Paco.upaco11, Paco.upaco12, Paco.upaco13, Paco.upaco14,
@@ -174,7 +184,11 @@ macro "pclearbot" : tactic =>
     Paco.Bot12, Paco.Bot13, Paco.Bot14,
     Paco.Union0, Paco.Union1, Paco.Union2, Paco.Union3, Paco.Union4,
     Paco.Union5, Paco.Union6, Paco.Union7, Paco.Union8, Paco.Union9,
-    Paco.Union10, Paco.Union11, Paco.Union12, Paco.Union13, Paco.Union14])
+    Paco.Union10, Paco.Union11, Paco.Union12, Paco.Union13, Paco.Union14,
+    Paco.UnionRel0, Paco.UnionRel1, Paco.UnionRel2, Paco.UnionRel3,
+    Paco.UnionRel4, Paco.UnionRel5, Paco.UnionRel6, Paco.UnionRel7,
+    Paco.UnionRel8, Paco.UnionRel9, Paco.UnionRel10, Paco.UnionRel11,
+    Paco.UnionRel12, Paco.UnionRel13, Paco.UnionRel14])
 
 syntax "pdestruct " ident : tactic
 macro_rules
@@ -184,7 +198,7 @@ macro_rules
 syntax "pinversion " ident : tactic
 macro_rules
   | `(tactic| pinversion $h:ident) =>
-      `(tactic| pdestruct $h)
+      `(tactic| punfold $h; cases ($h) <;> subst_vars <;> pclearbot)
 
 syntax "pcofix14 " ident : tactic
 macro_rules

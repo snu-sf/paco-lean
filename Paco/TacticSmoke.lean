@@ -8,6 +8,9 @@ def SelectGf0 (_r : Rel0) : Rel0 := True
 
 def SelectGf1 (_r : Rel1 Nat) : Rel1 Nat := fun _ => True
 
+inductive ConstStep (_r : Rel1 Nat) : Rel1 Nat where
+  | zero : ConstStep _r 0
+
 theorem selectGf0_mon : Monotone0 SelectGf0 := by
   intro _r _r' _h _le
   trivial
@@ -15,6 +18,11 @@ theorem selectGf0_mon : Monotone0 SelectGf0 := by
 theorem selectGf1_mon : Monotone1 SelectGf1 := by
   intro _x _r _r' _h _le
   trivial
+
+theorem constStep_mon : Monotone1 ConstStep := by
+  intro _x _r _r' h _le
+  cases h
+  exact ConstStep.zero
 
 theorem smoke_select_pfold0 :
     paco0 SelectGf0 Bot0 := by
@@ -46,6 +54,16 @@ theorem smoke_select_pfold1 (n : Nat) :
   pfold
   trivial
 
+theorem smoke_pfold_under_forall :
+    ∀ n, paco1 SelectGf1 Bot1 n := by
+  pfold
+  trivial
+
+theorem smoke_pstep_under_forall :
+    ∀ n, paco1 SelectGf1 Bot1 n := by
+  pstep
+  trivial
+
 theorem smoke_select_punfold1
     {n : Nat} (h : paco1 SelectGf1 Bot1 n) :
     True := by
@@ -59,12 +77,43 @@ theorem smoke_select_pmult1
   pmult
   exact h
 
+theorem smoke_pmult_under_forall
+    (h : ∀ n, paco1 SelectGf1 (upaco1 SelectGf1 Bot1) n) :
+    ∀ n, paco1 SelectGf1 Bot1 n := by
+  pmult
+  exact h _
+
 theorem smoke_select_pcofix1 :
     (fun _ : Nat => True) <1= paco1 SelectGf1 Bot1 := by
   pcofix CIH with rr
   intro _n _h
   pfold
   trivial
+
+theorem smoke_pfold_reverse_under_forall :
+    ∀ n, SelectGf1 (upaco1 SelectGf1 Bot1) n := by
+  have hmon : Monotone1 SelectGf1 := selectGf1_mon
+  pfold_reverse
+  pfold
+  trivial
+
+theorem smoke_pfold_reverse1
+    (h : paco1 ConstStep Bot1 0) :
+    ConstStep (upaco1 ConstStep Bot1) 0 := by
+  have hmon : Monotone1 ConstStep := constStep_mon
+  pfold_reverse
+
+theorem smoke_punfold_reverse1
+    (h : ConstStep (upaco1 ConstStep Bot1) 0) :
+    paco1 ConstStep Bot1 0 := by
+  punfold_reverse h
+  exact h
+
+theorem smoke_pinversion_index
+    {n : Nat} (h : paco1 ConstStep Bot1 n) :
+    n = 0 := by
+  have hmon : Monotone1 ConstStep := constStep_mon
+  pinversion h
 
 theorem smoke_pfold_seq (n : Nat) (s : Examples.Stream) :
     Examples.seq (Examples.Stream.scons n s) (Examples.Stream.scons n s) := by
@@ -90,6 +139,22 @@ theorem smoke_pinversion_seq
     True := by
   have hmon : Monotone2 Examples.SeqStep := Examples.seqStep_mon
   pinversion h
+
+theorem smoke_pclearbot_upaco2
+    {s t : Examples.Stream} (h : upaco2 Examples.SeqStep Bot2 s t) :
+    paco2 Examples.SeqStep Bot2 s t := by
+  pclearbot
+
+theorem smoke_pclearbot_nested
+    {s t : Examples.Stream} (h : (upaco2 Examples.SeqStep Bot2 s t ∨ Bot0) ∨ Bot0) :
+    paco2 Examples.SeqStep Bot2 s t := by
+  pclearbot
+
+theorem smoke_pclearbot_multiple
+    {s t : Examples.Stream} (h1 : upaco1 ConstStep Bot1 0)
+    (h2 : upaco2 Examples.SeqStep Bot2 s t) :
+    paco1 ConstStep Bot1 0 ∧ paco2 Examples.SeqStep Bot2 s t := by
+  pclearbot
 
 theorem smoke_pmult {s t : Examples.Stream}
     (h : paco2 Examples.SeqStep (upaco2 Examples.SeqStep Bot2) s t) :

@@ -25,6 +25,12 @@ reimplemented:
 | direct `punfold H` theorem selection, arity 0/1 | `smoke_select_punfold0`, `smoke_select_punfold1` |
 | direct `pmult` theorem selection, arity 0/1 | `smoke_select_pmult0`, `smoke_select_pmult1` |
 | direct default `pcofix` theorem selection, arity 0/1 | `smoke_select_pcofix0`, `smoke_select_pcofix1` |
+| `pfold`/`pstep` under forall binders | `smoke_pfold_under_forall`, `smoke_pstep_under_forall` |
+| `pmult` under forall binders | `smoke_pmult_under_forall` |
+| reverse fold under forall binders | `smoke_pfold_reverse_under_forall` |
+| reverse fold/unfold hypothesis shapes | `smoke_pfold_reverse1`, `smoke_punfold_reverse1` |
+| `pinversion H` indexed refinement | `smoke_pinversion_index` |
+| `pclearbot` bottom cleanup | `smoke_pclearbot_upaco2`, `smoke_pclearbot_nested`, `smoke_pclearbot_multiple` |
 | `pfold` | `smoke_pfold_seq` |
 | `punfold H` with explicit monotonicity | `smoke_punfold_seq` |
 | `pdestruct H` broad behavior | `smoke_pdestruct_seq` |
@@ -45,12 +51,12 @@ reimplemented:
 
 | Case | Rocq behavior | Current Lean status | Target milestone |
 |---|---|---|---|
-| C1-PCLR-01 | `pclearbot` rewrites hypotheses containing `botN` through the targeted `pclearbotH` path. | Partial: current `simp_all` works for simple examples. | C3 |
-| C1-PCLR-02 | `pclearbot` repeats cleanup across multiple hypotheses and nested disjunctions. | Partial. | C3 |
-| C1-PDEST-01 | `pdestruct H` unfolds, destructs, and clears bottom branches. | Partial: broad behavior smoke-tested. | C3 |
-| C1-PINV-01 | `pinversion H` uses inversion-like behavior, not just case splitting. | Partial: currently aliases `pdestruct`. | C3 |
-| C1-REV-01 | `pfold_reverse`/`pstep_reverse` select the right `pacoN_unfold` from the target shape. | Partial: tactic exists, no focused smoke test. | C3 |
-| C1-REV-02 | `punfold_reverse H` selects the right `pacoN_fold` from the hypothesis shape. | Partial: tactic exists, no focused smoke test. | C3 |
+| C1-PCLR-01 | `pclearbot` rewrites hypotheses containing `botN` through the targeted `pclearbotH` path. | Covered by C3 smoke tests. | Done C3 |
+| C1-PCLR-02 | `pclearbot` repeats cleanup across multiple hypotheses and nested disjunctions. | Covered by C3 smoke tests. | Done C3 |
+| C1-PDEST-01 | `pdestruct H` unfolds, destructs, and clears bottom branches. | Broad behavior smoke-tested. | Done C3 |
+| C1-PINV-01 | `pinversion H` uses inversion-like behavior, not just case splitting. | Covered by C3 indexed-refinement smoke test. | Done C3 |
+| C1-REV-01 | `pfold_reverse`/`pstep_reverse` select the right `pacoN_unfold` from the target shape. | Covered by C3 smoke tests. | Done C3 |
+| C1-REV-02 | `punfold_reverse H` selects the right `pacoN_fold` from the hypothesis shape. | Covered by C3 smoke tests. | Done C3 |
 | C1-PCOFIX-01 | Generic `pcofix CIH using lem with r` infers arity from `lem`. | Partial: Lean applies `lem` directly. | C4 |
 | C1-PCOFIX-02 | `pcofix` generalizes and reverts context around the coinduction setup. | Missing. | C4 |
 | C1-PCOFIX-03 | Generated `paco_postN` cleanup produces a usable CIH after `pcofixN`. | Missing. | C4 |

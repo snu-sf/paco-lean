@@ -87,6 +87,9 @@ distinguish already implemented wrappers from missing Rocq helper roles such as
 
 The current theorem-selection decision is to keep generated direct dispatch as
 the Lean replacement for Rocq `paco_class` on arities `0..14`.
+For Paco public tactic semantics, `pfold`/`pstep`, `pmult`, and reverse folding
+now introduce universal binders before arity dispatch, while `pclearbot` and
+`pinversion` cover the tested public roles of Rocq `pclearbotH` and inversion.
 
 ## Tutorial And Examples
 

@@ -21,16 +21,16 @@ outside that surface.
 | Lean tactic | Rocq counterpart | Status | Notes |
 |---|---|---|---|
 | `pmonauto` | `pmonauto`, `eauto with paco` subset | partial | Handles common monotonicity and simple inclusion goals; not a full Rocq hint database. |
-| `pfold` | `pfold` | partial | C2 theorem selection covered by direct dispatch; remaining gap is `under_forall` context behavior. |
-| `pstep` | `pstep` | partial | Alias of `pfold`, as in Rocq. Same context caveat. |
+| `pfold` | `pfold` | covered | Direct dispatch plus C3 universal-binder introduction. |
+| `pstep` | `pstep` | covered | Alias of `pfold`, as in Rocq. |
 | `punfold H` | `punfold H` | partial | C2 theorem selection covered by direct dispatch; remaining gap is full `eauto with paco` side-goal behavior. |
-| `pmult` | `pmult` | partial | C2 theorem selection covered by direct dispatch. |
-| `pfold_reverse` | `pfold_reverse` | partial | Name and arity dispatch exist; needs tests for Rocq-style target shapes. |
-| `pstep_reverse` | `pstep_reverse` | partial | Alias of `pfold_reverse`, as in Rocq. |
-| `punfold_reverse H` | `punfold_reverse H` | partial | Name and dispatch exist; needs tests against hypothesis shapes. |
-| `pclearbot` | `pclearbot`, `pclearbotH` role | partial | Current implementation is broad `simp_all`; Rocq has targeted hypothesis cleanup through `pclearbotH`. |
+| `pmult` | `pmult` | covered | Direct dispatch plus C3 universal-binder introduction. |
+| `pfold_reverse` | `pfold_reverse` | covered | Direct dispatch plus C3 universal-binder introduction. |
+| `pstep_reverse` | `pstep_reverse` | covered | Alias of `pfold_reverse`, as in Rocq. |
+| `punfold_reverse H` | `punfold_reverse H` | covered | Focused arity-1 hypothesis-shape smoke test added in C3. |
+| `pclearbot` | `pclearbot`, `pclearbotH` role | covered | Public cleanup role covered by unfolding `upaco`, `upacoN`, `UnionRelN`, `UnionN`, and `BotN`. |
 | `pdestruct H` | `pdestruct H` | partial | Current implementation is `punfold; cases; pclearbot`, matching the broad idea. |
-| `pinversion H` | `pinversion H` | partial | Currently aliases `pdestruct`; Rocq uses `inversion`, so equality/refinement behavior may be missing. |
+| `pinversion H` | `pinversion H` | covered | C3 gives it a distinct unfold/cases/substitution cleanup sequence. |
 | `pcofix0` ... `pcofix14` | `pcofix0` ... `pcofix14 using lem with r` plus generated support | partial | Direct forms and `using` forms exist; Rocq `paco_preN`/`paco_postN` cleanup is not ported. |
 | `pcofix CIH` / `pcofix CIH with r` | `pcofix CIH [with r]` | partial | Applies direct arity accumulation lemmas; lacks full context-generalizing plumbing. |
 | `pcofix CIH using lem [with r]` | same | partial | Applies supplied lemma, but does not yet infer arity and run Rocq-style pre/post processing. |
@@ -59,7 +59,7 @@ outside that surface.
 |---|---|---|
 | `paco_class`, `pacoacc`, `pacomult`, `pacofold`, `pacounfold` | intentionally replaced by direct dispatch for arities `0..14` | Revisit only if a later proof needs extension beyond generated arities. |
 | `HintDb paco`, `eauto with paco` | partial | Milestone C6 inventories hint uses and extends `pmonauto`/`gmonauto` only where needed. |
-| `under_forall` | partial | Milestones C3 and C5 port or replace its public effect on universally quantified goals. |
+| `under_forall` | covered for Paco public tactics | C3 covers `pfold`, `pstep`, `pmult`, `pfold_reverse`, and `pstep_reverse`; gpaco tactics are tracked in C5. |
 | `_paco_mark`, `_paco_foo` | missing | Needed only if we port Rocq-style context marking for cofix setup. |
 | `paco_ex`, `paco_and` | missing | Needed for faithful context generalization/reconstruction in cofix setup. |
 | `paco_generalize_hyp`, `paco_destruct_hyp`, `paco_revert_hyp` | missing | Milestone C4 covers the user-visible cofix behavior. |
@@ -67,7 +67,7 @@ outside that surface.
 | `paco_post0` ... `paco_post14` | missing | Milestone C4. |
 | `paco_post_matchN`, `paco_post_simpN`, `paco_simp_hypN` | missing | Milestone C4, especially for clean coinduction hypotheses. |
 | generic Rocq `pcofix` arity inference from `lem` type | partial | Lean generic `using` form currently applies `lem` directly; Milestone C4 decides how to recover Rocq behavior. |
-| `pclearbotH H` | missing as public/internal targeted helper | Milestone C3 decides whether to expose or keep internal while matching `pclearbot` behavior. |
-| Rocq `pinversion H` | partial | Milestone C3 tests whether Lean needs stronger behavior than `cases`. |
+| `pclearbotH H` | replaced by stronger public `pclearbot` simplification | No separate Lean helper exposed. |
+| Rocq `pinversion H` | covered by public `pinversion` | Implemented as unfold/cases/substitution cleanup. |
 | `gcofix_old` | missing | Milestone C5 decides whether a fallback is still needed in Lean and ports it if proof scripts depend on it. |
 | gpaco target detection through `context[pacoN]` and `context[gpacoN]` | partial | Milestone C5 validates direct dispatch against translated scripts. |
