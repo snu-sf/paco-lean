@@ -85,12 +85,21 @@ uses `under_forall`: `ginit`, `gbase`, `gclo`, `grclo`, `gstep`, `gfinal`,
 `gupaco`, `gpaco`, and `guclo` introduce surface binders before dispatch.
 `gcofix_old` is available as a compatibility alias for current `gcofix`.
 
-The automation layer stays intentionally small. `pmonauto` covers Paco
-monotonicity and simple inclusion goals. `gmonauto` extends it on the gpaco
-side with generated companion-compatibility lemmas such as `cpn2_wcompat`, so
-standard `ginit` and `gunfoldbot` proof scripts do not need to spell out that
-boilerplate. The current examples and smoke tests do not need a
-`PacoClass`-style dispatch layer.
+The automation layer stays intentionally small. The `[paco]` tag attribute is
+the Lean replacement for Rocq's extensible `HintDb paco`; tag monotonicity
+lemmas with `@[paco]` when a generator should be found by `pmonauto`.
+`pmonauto` tries those registered hints, including imported hints, before its
+generated Paco monotonicity fallback. `gmonauto` extends that with generated
+`gpacoN_def_mon` and companion-compatibility lemmas such as `cpn2_wcompat`, so
+standard `ginit`, `gunfoldbot`, and `guclo` proof scripts do not need to spell
+out that boilerplate.
+
+The broad Rocq constructor-style hints for `gpacoN_base`, `gpacoN_step`,
+`gpacoN_final`, and `rcloN.base` are intentionally not part of default
+`gmonauto`; in Lean they make speculative `solve_by_elim` calls too expensive.
+Use the explicit public tactics `gbase`, `gstep`, and `gfinal` for those proof
+steps. The current examples and smoke tests do not need a `PacoClass`-style
+dispatch layer.
 
 ## Tutorial Encoding
 

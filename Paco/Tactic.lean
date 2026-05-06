@@ -5,6 +5,10 @@ open Lean Elab Tactic Meta
 
 namespace Paco
 
+initialize pacoHintAttr : TagAttribute ←
+  registerTagAttribute `paco
+    "Paco compatibility hint used by pmonauto/gmonauto, mirroring Rocq's paco hint db"
+
 private def pacoUserLocalDecls (mvarId : MVarId) : MetaM (Array LocalDecl) := do
   let mdecl ← mvarId.getDecl
   pure <| mdecl.lctx.foldl (init := #[]) fun acc decl =>
@@ -35,7 +39,30 @@ private def pacoRunWithContextFallback (core : TSyntax `tactic) : TacticM Unit :
     saved.restore
     evalTactic core
 
-macro "pmonauto" : tactic =>
+def pacoNamesToHintArgs
+    (names : Array Name) : TacticM (Array (TSyntax `Lean.Parser.Tactic.SolveByElim.arg)) := do
+  names.mapM fun name => do
+    let id : TSyntax `ident := ⟨mkIdent name⟩
+    `(Lean.Parser.Tactic.SolveByElim.arg| $id:ident)
+
+def pacoHintArgs (extra : Array Name := #[]) :
+    TacticM (Array (TSyntax `Lean.Parser.Tactic.SolveByElim.arg)) := do
+  let env ← getEnv
+  let mut registered := #[]
+  for modName in env.allImportedModuleNames do
+    if let some modIdx := env.getModuleIdx? modName then
+      registered := registered ++ pacoHintAttr.ext.getModuleEntries env modIdx
+  registered := registered ++ Std.TreeSet.toArray (pacoHintAttr.ext.getState env)
+  pacoNamesToHintArgs (extra ++ registered)
+
+def pacoHintSearch (hints : Array (TSyntax `Lean.Parser.Tactic.SolveByElim.arg)) :
+    TacticM (TSyntax `tactic) := do
+  if hints.isEmpty then
+    `(tactic| fail)
+  else
+    `(tactic| solve_by_elim [$[$hints],*])
+
+macro "_paco_pmonauto_static" : tactic =>
   `(tactic|
     first
     | assumption
@@ -91,6 +118,15 @@ macro "pmonauto" : tactic =>
               Paco.paco10_mon, Paco.upaco10_mon, Paco.paco11_mon, Paco.upaco11_mon,
               Paco.paco12_mon, Paco.upaco12_mon, Paco.paco13_mon, Paco.upaco13_mon,
               Paco.paco14_mon, Paco.upaco14_mon])
+
+syntax "pmonauto" : tactic
+elab_rules : tactic
+  | `(tactic| pmonauto) => do
+      let hintSearch ← pacoHintSearch (← pacoHintArgs)
+      evalTactic (← `(tactic|
+        first
+        | $hintSearch:tactic
+        | _paco_pmonauto_static))
 
 syntax "_paco_pcofix_using " term " with " ident " as " ident : tactic
 elab_rules : tactic

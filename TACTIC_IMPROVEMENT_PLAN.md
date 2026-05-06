@@ -165,6 +165,9 @@ current `gcofix` dispatch. Smoke tests cover the new `ginit`, `gfinal`,
 
 ## Milestone C6: Paco Hint Automation Parity
 
+Status: done for monotonicity and companion-compatibility side goals on
+2026-05-06.
+
 - Inventory the Rocq `HintDb paco` entries and the side goals solved by
   `eauto with paco`.
 - Extend `pmonauto` and `gmonauto`, or add a dedicated internal helper, only for
@@ -173,6 +176,25 @@ current `gcofix` dispatch. Smoke tests cover the new `ginit`, `gfinal`,
   not a general proof-search tactic.
 - Add smoke tests that fail if a standard monotonicity or compatibility side
   goal stops being solved automatically.
+
+Decision: add a small Lean `[paco]` tag attribute as the practical replacement
+for Rocq's user-extensible `HintDb paco`. `pmonauto` now tries registered
+`[paco]` lemmas before its generated Paco monotonicity fallback, including
+hints imported from other modules. The tutorial and example monotonicity lemmas
+are registered with `[paco]`, so `punfold` and gpaco setup tactics no longer
+need local `hmon` boilerplate in the covered scripts.
+
+`gmonauto` uses the same registered hint path plus the generated
+`gpacoN_def_mon` and `cpnN_wcompat` side-goal lemmas. We intentionally do not
+put the Rocq constructor-style hints (`gpacoN_base`, `gpacoN_step`,
+`gpacoN_final`, and `rcloN.base`) into the default Lean automation because
+Lean's `solve_by_elim` becomes expensive when `gmonauto` is run speculatively
+by `ginit` and `gstep`. Those public proof steps remain covered by explicit
+Lean tactics `gbase`, `gstep`, and `gfinal`.
+
+The C6 implementation also makes `gcofix` solve only the monotonicity side goal
+with `pmonauto` before introducing the accumulator relation and CIH. This avoids
+the broader hint search consuming part of the coinduction body.
 
 ## Milestone C7: Script Parity Validation
 

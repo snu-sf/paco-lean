@@ -43,10 +43,12 @@ reimplemented:
 | `pcofix ... using ...` after introduced locals | `smoke_pcofix_using_after_intro` |
 | `pcofix2 ... using ...` after introduced locals | `smoke_pcofix2_using_after_intro` |
 | `gfinal` | `smoke_gfinal` |
-| `gmonauto` for companion compatibility | `smoke_gmonauto_cpn_wcompat` |
+| `punfold H` using registered Paco hints | `smoke_punfold_seq_paco_hint` |
+| `gmonauto` for companion compatibility | `smoke_gmonauto_cpn_wcompat`, `smoke_gmonauto_cpn_wcompat_paco_hint` |
 | `ginit` plus `gstep` | `smoke_ginit_gstep` |
 | gpaco tactics under forall binders | `smoke_ginit_under_forall`, `smoke_gfinal_under_forall`, `smoke_gbase_under_forall` |
-| `gunfoldbot H` | `smoke_gunfoldbot` |
+| `gunfoldbot H` | `smoke_gunfoldbot`, `smoke_gunfoldbot_paco_hint` |
+| `guclo H` using registered Paco hints | `smoke_guclo_paco_hint` |
 | `gcofix CIH with r` | `smoke_gcofix_with` |
 | `gcofix_old CIH with r` | `smoke_gcofix_old_with` |
 | `gcofix CIH using lem with r` | `smoke_gcofix_using` |
@@ -66,11 +68,11 @@ reimplemented:
 | C1-PCOFIX-02 | `pcofix` generalizes and reverts context around the coinduction setup. | Covered for existing local context by the C4 Lean elaborator wrapper. | Done C4 |
 | C1-PCOFIX-03 | Generated `paco_postN` cleanup produces a usable CIH after `pcofixN`. | Covered for introduced arity-2 locals; full Rocq sigma-packaging remains a C7 validation risk. | Done C4 |
 | C1-GPAC-01 | `ginit`, `gstep`, `gfinal`, `gbase`, `gclo`, `grclo`, `gupaco`, and `gpaco` dispatch from Rocq-style target context. | Covered for direct dispatch and C5 surface-`forall` behavior; more example-driven shapes can be added in C7. | Done C5 |
-| C1-GUCL-01 | `guclo H` applies closure evidence and solves standard Paco side goals. | Partial. | C5/C6 |
+| C1-GUCL-01 | `guclo H` applies closure evidence and solves standard Paco side goals. | Covered by C6 smoke test. | Done C6 |
 | C1-GCOFIX-01 | `gcofix CIH with r` detects explicit `@gpacoN ... gf` targets and routes through `pcofix`. | Covered by direct Lean dispatch and existing smoke tests. | Done C5 |
 | C1-GCOFIX-02 | `gcofix_old CIH with r` fallback handles non-explicit `gpacoN` target shapes. | Covered as a Lean compatibility alias for current `gcofix` dispatch. | Done C5 |
-| C1-HINT-01 | `punfold H` closes monotonicity side goals like Rocq `eauto with paco`. | Partial: current tests provide explicit `hmon`. | C6 |
-| C1-HINT-02 | `ginit`/`gunfoldbot` close standard compatibility side goals like Rocq `eauto with paco`. | Partial: covered for `cpn2_wcompat`, not fully inventoried. | C6 |
+| C1-HINT-01 | `punfold H` closes monotonicity side goals like Rocq `eauto with paco`. | Covered by `[paco]` hint smoke test. | Done C6 |
+| C1-HINT-02 | `ginit`/`gunfoldbot` close standard compatibility side goals like Rocq `eauto with paco`. | Covered for monotonicity and companion compatibility side goals. | Done C6 |
 
 ## Case Sketches
 

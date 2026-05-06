@@ -11,15 +11,15 @@ def SelectGf1 (_r : Rel1 Nat) : Rel1 Nat := fun _ => True
 inductive ConstStep (_r : Rel1 Nat) : Rel1 Nat where
   | zero : ConstStep _r 0
 
-theorem selectGf0_mon : Monotone0 SelectGf0 := by
+@[paco] theorem selectGf0_mon : Monotone0 SelectGf0 := by
   intro _r _r' _h _le
   trivial
 
-theorem selectGf1_mon : Monotone1 SelectGf1 := by
+@[paco] theorem selectGf1_mon : Monotone1 SelectGf1 := by
   intro _x _r _r' _h _le
   trivial
 
-theorem constStep_mon : Monotone1 ConstStep := by
+@[paco] theorem constStep_mon : Monotone1 ConstStep := by
   intro _x _r _r' h _le
   cases h
   exact ConstStep.zero
@@ -124,6 +124,13 @@ theorem smoke_punfold_seq
     (h : Examples.seq Examples.Stream.snil Examples.Stream.snil) :
     True := by
   have hmon : Monotone2 Examples.SeqStep := Examples.seqStep_mon
+  punfold h
+  cases h
+  trivial
+
+theorem smoke_punfold_seq_paco_hint
+    (h : Examples.seq Examples.Stream.snil Examples.Stream.snil) :
+    True := by
   punfold h
   cases h
   trivial
@@ -253,6 +260,10 @@ theorem smoke_gmonauto_cpn_wcompat :
   have hmon : Monotone2 ExampleUpto.SimGen := ExampleUpto.simGen_mon
   gmonauto
 
+theorem smoke_gmonauto_cpn_wcompat_paco_hint :
+    wcompatible2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen) := by
+  gmonauto
+
 theorem smoke_ginit_gstep (n : Nat) :
     ExampleUpto.sim
       (ExampleUpto.Stream.scons n ExampleUpto.Stream.snil)
@@ -300,6 +311,24 @@ theorem smoke_gunfoldbot
   have hmon : Monotone2 ExampleUpto.SimGen := ExampleUpto.simGen_mon
   gunfoldbot h
   trivial
+
+theorem smoke_gunfoldbot_paco_hint
+    (h : gpaco2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen) Bot2 Bot2
+      ExampleUpto.Stream.snil ExampleUpto.Stream.snil) :
+    True := by
+  gunfoldbot h
+  trivial
+
+theorem smoke_guclo_paco_hint
+    {s0 s1 t0 t1 : ExampleUpto.Stream}
+    (eq0 : ExampleUpto.sim s0 t0) (eq1 : ExampleUpto.sim s1 t1) :
+    ExampleUpto.sim (ExampleUpto.concat s0 s1) (ExampleUpto.concat t0 t1) := by
+  ginit
+  guclo (ExampleUpto.prefixC_spec (cpn2 ExampleUpto.SimGen))
+  exact ExampleUpto.PrefixC.intro eq0 (by
+    gfinal
+    right
+    exact eq1)
 
 theorem smoke_gcofix_with :
     LeTrans2 ExampleUpto.PrefixC

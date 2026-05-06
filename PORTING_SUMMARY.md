@@ -76,8 +76,10 @@ notation, Paco arities, Gpaco arities, tactics, tutorial, and examples.
 | `gcofix CIH with r` / `gcofix CIH using lem with r` | `gcofix CIH [with r]`, `gcofix CIH using lem [with r]`, plus `gcofix0` ... `gcofix14` |
 
 The Lean tactics dispatch directly over arities `14` down to `0`. `pmonauto`
-handles common Paco monotonicity and inclusion side goals; `gmonauto` extends
-that with generated companion-compatibility lemmas for gpaco setup.
+handles common Paco monotonicity and inclusion side goals and reads lemmas
+tagged with `@[paco]`, the Lean replacement for Rocq's user-extensible
+`HintDb paco`. `gmonauto` extends that with generated `gpacoN_def_mon` and
+companion-compatibility lemmas for gpaco setup.
 
 For the current Rocq-compatibility tactic track, see
 `TACTIC_IMPROVEMENT_PLAN.md` and `TACTIC_COMPATIBILITY_MATRIX.md`. Those files
@@ -121,8 +123,9 @@ companion/uclo use, and the all-arity tactic wrappers.
   as `LeTrans3`.
 - Rocq section variables sometimes make monotonicity assumptions implicit.
   Lean statements make those assumptions explicit when needed.
-- Rocq hint databases are not ported directly. Lean uses explicit proof terms,
-  `pmonauto`, `solve_by_elim`, and tactic dispatch.
+- Rocq hint databases are represented by the lightweight `@[paco]` tag
+  attribute plus focused tactic-side generated hints. Broad constructor search
+  stays explicit through public tactics such as `gbase`, `gstep`, and `gfinal`.
 - Full Rocq context-generalizing `pcofix`/`gcofix` plumbing is not part of the
   current port. The Lean version provides direct accumulation forms and
   explicit `pcofix ... using ...` / `gcofix ... using ...` for supplied

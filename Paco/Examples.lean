@@ -44,7 +44,7 @@ inductive SeqStep (seq : Rel2 (fun _ : Stream => Stream)) :
   | cons_z_r {s1 s2 : Stream} (rel : SeqStep seq s1 s2) :
       SeqStep seq s1 (scons 0 s2)
 
-theorem seqStep_mon : Monotone2 SeqStep := by
+@[paco] theorem seqStep_mon : Monotone2 SeqStep := by
   intro s t r r' h le
   induction h with
   | nil => exact SeqStep.nil
@@ -237,7 +237,7 @@ inductive ZerosStar (p : Rel1 Stream) : Rel1 Stream where
   | base {t : Stream} (h : p t) : ZerosStar p t
   | step {t : Stream} (h : ZerosStar p t) : ZerosStar p (scons 0 t)
 
-theorem zerosStar_mon : Monotone1 ZerosStar := by
+@[paco] theorem zerosStar_mon : Monotone1 ZerosStar := by
   intro s p q h le
   induction h with
   | base h => exact ZerosStar.base (le _ h)
@@ -246,7 +246,7 @@ theorem zerosStar_mon : Monotone1 ZerosStar := by
 inductive ZerosOne (p : Rel1 Stream) : Rel1 Stream where
   | step {t : Stream} (h : p t) : ZerosOne p (scons 0 t)
 
-theorem zerosOne_mon : Monotone1 ZerosOne := by
+@[paco] theorem zerosOne_mon : Monotone1 ZerosOne := by
   intro s p q h le
   cases h with
   | step h => exact ZerosOne.step (le _ h)
@@ -274,7 +274,7 @@ inductive GseqStep (gseq : Rel2 (fun _ : Stream => Stream)) :
       (rel : GseqConsOrNil gseq s1 s2) :
       GseqStep gseq t1 t2
 
-theorem gseqStep_mon : Monotone2 GseqStep := by
+@[paco] theorem gseqStep_mon : Monotone2 GseqStep := by
   intro s t r r' h le
   cases h with
   | inf iz1 iz2 => exact GseqStep.inf iz1 iz2

@@ -34,7 +34,7 @@ inductive SimGen (sim : Rel2 (fun _ : Stream => Stream)) :
   | cons {sl sr : Stream} (n : Nat) (rel : sim sl sr) :
       SimGen sim (scons n sl) (scons n sr)
 
-theorem simGen_mon : Monotone2 SimGen := by
+@[paco] theorem simGen_mon : Monotone2 SimGen := by
   intro sl sr r r' h le
   cases h with
   | nil => exact SimGen.nil

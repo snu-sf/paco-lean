@@ -74,8 +74,11 @@ new compatibility track started.
   Current Paco tactics cover `under_forall` for fold-style tactics and existing
   local-context reversion for `pcofix`; full `paco_preN` sigma packaging remains
   a validation risk.
-- Keep replacing Rocq hint-database behavior with explicit Lean automation
-  unless a real use case justifies a broader automation layer.
+- Keep replacing Rocq hint-database behavior with focused Lean automation.
+  C6 covers `[paco]` monotonicity hints plus generated `gpacoN_def_mon` and
+  `cpnN_wcompat` side goals. If C7 finds translated scripts that truly depend
+  on Rocq's constructor-style `Hint Constructors gpacoN` search, add a focused
+  tactic for that shape rather than broadening default `gmonauto`.
 
 ## Tests And Packaging
 

@@ -66,7 +66,7 @@ inductive seqGen (r : Rel2 (fun _ : Stream => Stream)) :
 def seqP : Rel2 (fun _ : Stream => Stream) :=
   paco2 seqGen Bot2
 
-theorem seqGen_mon : Monotone2 seqGen := by
+@[paco] theorem seqGen_mon : Monotone2 seqGen := by
   intro s t r r' h le
   cases h with
   | intro hhead htail =>
@@ -142,7 +142,7 @@ inductive teqGen (r : Rel2 (fun _ : TState => TState)) :
 def teqP : Rel2 (fun _ : TState => TState) :=
   paco2 teqGen Bot2
 
-theorem teqGen_mon : Monotone2 teqGen := by
+@[paco] theorem teqGen_mon : Monotone2 teqGen := by
   intro t u r r' h le
   cases h with
   | intro hlabel hleft hright =>

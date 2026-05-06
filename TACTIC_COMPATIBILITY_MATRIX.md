@@ -20,10 +20,10 @@ outside that surface.
 
 | Lean tactic | Rocq counterpart | Status | Notes |
 |---|---|---|---|
-| `pmonauto` | `pmonauto`, `eauto with paco` subset | partial | Handles common monotonicity and simple inclusion goals; not a full Rocq hint database. |
+| `pmonauto` | `pmonauto`, `eauto with paco` subset | covered | C6 adds the `[paco]` hint attribute plus generated Paco monotonicity fallback. |
 | `pfold` | `pfold` | covered | Direct dispatch plus C3 universal-binder introduction. |
 | `pstep` | `pstep` | covered | Alias of `pfold`, as in Rocq. |
-| `punfold H` | `punfold H` | partial | C2 theorem selection covered by direct dispatch; remaining gap is full `eauto with paco` side-goal behavior. |
+| `punfold H` | `punfold H` | covered | Direct dispatch plus C6 `[paco]` monotonicity hints for unfold side goals. |
 | `pmult` | `pmult` | covered | Direct dispatch plus C3 universal-binder introduction. |
 | `pfold_reverse` | `pfold_reverse` | covered | Direct dispatch plus C3 universal-binder introduction. |
 | `pstep_reverse` | `pstep_reverse` | covered | Alias of `pfold_reverse`, as in Rocq. |
@@ -34,20 +34,20 @@ outside that surface.
 | `pcofix0` ... `pcofix14` | `pcofix0` ... `pcofix14 using lem with r` plus generated support | partial | C4 adds existing-local context reversion/restoration for all forms; full Rocq sigma packaging is not literal. |
 | `pcofix CIH` / `pcofix CIH with r` | `pcofix CIH [with r]` | partial | Direct relation-level behavior plus C4 introduced-local context support. |
 | `pcofix CIH using lem [with r]` | same | partial | Supplied lemma is applied through the C4 context wrapper; arity-2 introduced-local shape is smoke-tested. |
-| `gmonauto` | no direct Rocq tactic | extra | Lean helper for gpaco companion compatibility side goals. |
+| `gmonauto` | `eauto with paco` gpaco side-goal role | covered | Lean helper using `[paco]`, `gpacoN_def_mon`, and `cpnN_wcompat`; constructor-style hints stay explicit tactics. |
 | `ginit` | `ginit` | covered | Direct arity dispatch plus C5 universal-binder introduction. |
 | `gbase` | `gbase` | covered | Direct arity dispatch plus C5 universal-binder introduction. |
 | `gclo` | `gclo` | partial | Direct arity dispatch plus C5 universal-binder introduction; needs translated closure-script validation. |
 | `grclo` | `grclo` | partial | Direct arity dispatch plus C5 universal-binder introduction; needs translated closure-script validation. |
 | `gstep` | `gstep` | covered | Direct arity dispatch plus C5 universal-binder introduction; standard side goals handled in smoke tests. |
 | `gfinal` | `gfinal` | covered | Direct arity dispatch plus C5 universal-binder introduction. |
-| `gunfold H` | `gunfold H` | partial | Direct arity dispatch exists; relies on current monotonicity automation. |
-| `gunfoldbot H` | `gunfoldbot H` | partial | Direct arity dispatch exists; relies on `gmonauto`. |
+| `gunfold H` | `gunfold H` | covered | Direct arity dispatch plus C6 monotonicity hints. |
+| `gunfoldbot H` | `gunfoldbot H` | covered | Direct arity dispatch plus C6 `gmonauto` companion-compatibility hints. |
 | `gupaco` | `gupaco` | partial | Direct arity dispatch plus C5 universal-binder introduction; needs translated-script validation. |
 | `gpaco` | `gpaco` | partial | Direct arity dispatch plus C5 universal-binder introduction; needs translated-script validation. |
-| `guclo H` | `guclo H` | partial | Direct arity dispatch plus C5 universal-binder introduction; side-goal automation remains C6. |
+| `guclo H` | `guclo H` | covered | Direct arity dispatch plus C5 universal-binder introduction and C6 side-goal automation. |
 | `glecpn` | `glecpn` | partial | Direct arity dispatch exists. |
-| `gcofix0` ... `gcofix14` | generated `gcofix` through `gpacoN_cofix` | partial | Direct forms exist; Rocq routes through `pcofix` with pre/post processing. |
+| `gcofix0` ... `gcofix14` | generated `gcofix` through `gpacoN_cofix` | partial | Direct forms solve monotonicity before introducing CIH; Rocq routes through `pcofix` with fuller pre/post processing. |
 | `gcofix CIH` / `gcofix CIH with r` | `gcofix CIH [with r]` | covered | Direct arity dispatch plus C5 `gcofix_old` alias are smoke-tested. |
 | `gcofix CIH using lem [with r]` | no separate public Rocq syntax, but mirrors pcofix escape hatch | covered | Lean convenience already smoke-tested. |
 | `gupaco_mon H` | no Rocq public tactic found | extra | Lean convenience. |
@@ -58,7 +58,7 @@ outside that surface.
 | Rocq feature or role | Lean status | Next action |
 |---|---|---|
 | `paco_class`, `pacoacc`, `pacomult`, `pacofold`, `pacounfold` | intentionally replaced by direct dispatch for arities `0..14` | Revisit only if a later proof needs extension beyond generated arities. |
-| `HintDb paco`, `eauto with paco` | partial | Milestone C6 inventories hint uses and extends `pmonauto`/`gmonauto` only where needed. |
+| `HintDb paco`, `eauto with paco` | partial replacement | C6 adds `[paco]` hints plus generated monotonicity/compatibility side-goal automation; constructor-style proof search remains explicit. |
 | `under_forall` | covered for Paco public tactics | C3 covers `pfold`, `pstep`, `pmult`, `pfold_reverse`, and `pstep_reverse`; gpaco tactics are tracked in C5. |
 | `_paco_mark`, `_paco_foo` | intentionally replaced for current public behavior | C4 uses Lean elaborator state instead of marker hypotheses. |
 | `paco_ex`, `paco_and` | partial replacement | Existing local context is reverted/restored; full Rocq sigma packaging is deferred to C7 validation if needed. |
