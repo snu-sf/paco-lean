@@ -198,6 +198,9 @@ the broader hint search consuming part of the coinduction body.
 
 ## Milestone C7: Script Parity Validation
 
+Status: done for representative scripts from `tutorial.v`, `examples.v`, and
+`example_upto.v` on 2026-05-06.
+
 - Translate representative tactic scripts from `tutorial.v`, `examples.v`, and
   `example_upto.v` as literally as Lean allows.
 - Prefer adapting tactics over rewriting proofs when a Rocq tactic feature is
@@ -210,6 +213,22 @@ lake build
 rg -n "\bsorry\b|\badmit\b|\baxiom\b|unsafe" Paco Paco.lean
 git diff --check
 ```
+
+Validation witnesses:
+
+| Rocq script family | Lean witness |
+|---|---|
+| `pcofix CIH; intros; pfold` from `tutorial.v` and `examples.v` | `smoke_pcofix_with`, `smoke_pcofix_using`, `smoke_pcofix_after_intro`, plus Paco example proofs |
+| `punfold H` with `eauto with paco` monotonicity side goals | `smoke_punfold_seq_paco_hint` |
+| `pclearbot`, `pdestruct`, and `pinversion` proof cleanup | `smoke_pclearbot_*`, `smoke_pdestruct_seq`, `smoke_pinversion_seq`, `smoke_pinversion_index` |
+| `pmult` composition scripts from `tutorial.v` | `smoke_pmult` and the existing tutorial/example build |
+| `gcofix CIH; ...; gbase; gstep` from `example_upto.v` | `ExampleUpto.prefixC_spec`, `smoke_gcofix_with`, `smoke_gcofix_old_with`, `smoke_gcofix_using` |
+| `ginit; ...; guclo prefixC_spec` from `example_upto.v` | `ExampleUpto.sim_concat`, `smoke_guclo_paco_hint` |
+
+Decision: no additional tactic-code change is needed for C7. The original Rocq
+validation files do not exercise `gclo`, `grclo`, `gupaco`, `gpaco`, or
+`glecpn` directly; those wrappers stay documented as direct-dispatch tactics
+that should receive focused tests if later group scripts use them.
 
 ## Deferred Until Compatibility Is Done
 

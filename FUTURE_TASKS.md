@@ -74,6 +74,9 @@ new compatibility track started.
   Current Paco tactics cover `under_forall` for fold-style tactics and existing
   local-context reversion for `pcofix`; full `paco_preN` sigma packaging remains
   a validation risk.
+- Add focused tests for `gclo`, `grclo`, `gupaco`, `gpaco`, and `glecpn` if
+  future group scripts use those tactics directly. The original Rocq
+  validation files do not exercise them directly.
 - Keep replacing Rocq hint-database behavior with focused Lean automation.
   C6 covers `[paco]` monotonicity hints plus generated `gpacoN_def_mon` and
   `cpnN_wcompat` side goals. If C7 finds translated scripts that truly depend

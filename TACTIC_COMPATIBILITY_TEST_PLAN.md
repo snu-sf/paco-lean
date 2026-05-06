@@ -74,6 +74,21 @@ reimplemented:
 | C1-HINT-01 | `punfold H` closes monotonicity side goals like Rocq `eauto with paco`. | Covered by `[paco]` hint smoke test. | Done C6 |
 | C1-HINT-02 | `ginit`/`gunfoldbot` close standard compatibility side goals like Rocq `eauto with paco`. | Covered for monotonicity and companion compatibility side goals. | Done C6 |
 
+## C7 Script Parity Validation
+
+The representative tactic scripts from `tutorial.v`, `examples.v`, and
+`example_upto.v` are covered by the imported Lean validation files and smoke
+tests:
+
+| Rocq shape | Lean executable coverage |
+|---|---|
+| `pcofix CIH; intros; pfold` | `smoke_pcofix_with`, `smoke_pcofix_after_intro`, `Paco/Tutorial.lean`, `Paco/Examples.lean` |
+| `punfold H; ...; pclearbot` | `smoke_punfold_seq_paco_hint`, `smoke_pclearbot_upaco2`, `smoke_pclearbot_nested`, `smoke_pclearbot_multiple` |
+| `pdestruct H` and `pinversion H` | `smoke_pdestruct_seq`, `smoke_pinversion_seq`, `smoke_pinversion_index` |
+| `pmult; apply ...` | `smoke_pmult`, plus the tutorial/example validation build |
+| `gcofix CIH; ...; gbase; gstep` | `ExampleUpto.prefixC_spec`, `smoke_gcofix_with`, `smoke_gcofix_old_with`, `smoke_gcofix_using` |
+| `ginit; ...; guclo prefixC_spec` | `ExampleUpto.sim_concat`, `smoke_guclo_paco_hint` |
+
 ## Case Sketches
 
 These sketches are intentionally not executable yet. They describe the proof

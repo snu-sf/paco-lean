@@ -43,10 +43,10 @@ outside that surface.
 | `gfinal` | `gfinal` | covered | Direct arity dispatch plus C5 universal-binder introduction. |
 | `gunfold H` | `gunfold H` | covered | Direct arity dispatch plus C6 monotonicity hints. |
 | `gunfoldbot H` | `gunfoldbot H` | covered | Direct arity dispatch plus C6 `gmonauto` companion-compatibility hints. |
-| `gupaco` | `gupaco` | partial | Direct arity dispatch plus C5 universal-binder introduction; needs translated-script validation. |
-| `gpaco` | `gpaco` | partial | Direct arity dispatch plus C5 universal-binder introduction; needs translated-script validation. |
+| `gupaco` | `gupaco` | partial | Direct arity dispatch plus C5 universal-binder introduction; not used directly by original validation scripts. |
+| `gpaco` | `gpaco` | partial | Direct arity dispatch plus C5 universal-binder introduction; not used directly by original validation scripts. |
 | `guclo H` | `guclo H` | covered | Direct arity dispatch plus C5 universal-binder introduction and C6 side-goal automation. |
-| `glecpn` | `glecpn` | partial | Direct arity dispatch exists. |
+| `glecpn` | `glecpn` | partial | Direct arity dispatch exists; not used directly by original validation scripts. |
 | `gcofix0` ... `gcofix14` | generated `gcofix` through `gpacoN_cofix` | partial | Direct forms solve monotonicity before introducing CIH; Rocq routes through `pcofix` with fuller pre/post processing. |
 | `gcofix CIH` / `gcofix CIH with r` | `gcofix CIH [with r]` | covered | Direct arity dispatch plus C5 `gcofix_old` alias are smoke-tested. |
 | `gcofix CIH using lem [with r]` | no separate public Rocq syntax, but mirrors pcofix escape hatch | covered | Lean convenience already smoke-tested. |
