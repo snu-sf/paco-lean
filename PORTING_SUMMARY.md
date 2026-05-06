@@ -79,6 +79,12 @@ The Lean tactics dispatch directly over arities `14` down to `0`. `pmonauto`
 handles common Paco monotonicity and inclusion side goals; `gmonauto` extends
 that with generated companion-compatibility lemmas for gpaco setup.
 
+For the current Rocq-compatibility tactic track, see
+`TACTIC_IMPROVEMENT_PLAN.md` and `TACTIC_COMPATIBILITY_MATRIX.md`. Those files
+distinguish already implemented wrappers from missing Rocq helper roles such as
+`paco_class`, context marking/reversion, `paco_preN`/`paco_postN`, and full
+`eauto with paco` behavior.
+
 ## Tutorial And Examples
 
 | Rocq source | Lean validation |

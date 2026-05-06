@@ -4,18 +4,22 @@ The core port is complete for the current parity target: Paco and generalized
 Paco arities `0..14`, tactics, tutorial validation, and both example files.
 This file tracks tasks that are intentionally outside that completed core.
 
-Further tactic ergonomics work should follow `TACTIC_IMPROVEMENT_PLAN.md`
-before starting unrelated generator, packaging, or coinduction experiments.
+The active tactic work has moved from ergonomics to Rocq compatibility. Follow
+`TACTIC_IMPROVEMENT_PLAN.md` and `TACTIC_COMPATIBILITY_MATRIX.md` before
+starting unrelated generator, packaging, or coinduction experiments.
 
-## New Milestones
+## Completed Stability Milestones
+
+These milestones describe the stable port checkpoint that existed before the
+new compatibility track started.
 
 ### Milestone 1: Stability Checkpoint
 
-- Run `lake build`.
-- Scan for `sorry`, `admit`, custom `axiom`, and `unsafe`.
-- Confirm `.gitignore` excludes Lean/Lake build byproducts and local tool
-  caches, while keeping reproducibility files tracked.
-- Commit or tag the current stable port before tactic work starts.
+- Status: completed.
+- `lake build` passed at the stable checkpoint.
+- Placeholder scans found no `sorry`, `admit`, custom `axiom`, or `unsafe`.
+- `.gitignore` excludes Lean/Lake build byproducts and local tool caches while
+  keeping reproducibility files tracked.
 
 ### Milestone 2: Tactic Smoke Tests
 
@@ -46,11 +50,15 @@ before starting unrelated generator, packaging, or coinduction experiments.
 - Status: completed. Direct dispatch remains sufficient for the current
   arity-`0..14` port; no `PacoClass`-style layer is needed yet. `gmonauto`
   was added for generated gpaco companion-compatibility side goals.
-- Re-evaluate whether direct dispatch plus `pmonauto` is enough.
-- Consider a `PacoClass`-style extensibility layer only if real proofs need
-  tactic dispatch beyond generated arities.
-- Consider broader hint-like automation only after concrete examples show the
-  current explicit Lean automation is too verbose.
+
+## Active Tactic Compatibility Work
+
+- See `TACTIC_IMPROVEMENT_PLAN.md` for the current milestones.
+- See `TACTIC_COMPATIBILITY_MATRIX.md` for the reviewed tactic surface and the
+  missing Rocq helper roles.
+- This track can revisit `PacoClass`-style theorem selection, hint automation,
+  and context-revert plumbing because the goal is now Rocq tactic compatibility,
+  not only Lean ergonomics.
 
 ## Generator Maintenance
 

@@ -1,82 +1,147 @@
-# Paco Lean Tactic Improvement Plan
+# Paco Lean Rocq Tactic Compatibility Plan
 
-The current stable tactic checkpoint is the post-Milestone-5 state: generated
-arity dispatch, explicit `pcofix`/`gcofix` accumulation forms, `using` forms for
-supplied accumulation lemmas, tactic smoke tests, and `gmonauto` for generated
-gpaco companion-compatibility side goals.
+The active goal is 100% practical compatibility with the original Rocq Paco
+tactics for our group's porting work. Lean-native redesign, syntax localization,
+and optimization are deferred until this compatibility track is finished.
 
-This plan should be handled before unrelated future work such as generator
-maintenance, CI packaging, or Lean-native coinduction experiments.
+Compatibility here means user-visible behavior and proof-script coverage, not a
+line-by-line Ltac translation. If Rocq internal machinery affects how users write
+proofs, we should port that role in Lean. If it is only an implementation trick,
+we can replace it with a Lean implementation, but the replacement must be
+documented and tested.
 
-## Principles
+## Current Review Checkpoint
 
-- Keep changes example-driven. Add or improve automation only when a real proof
-  or a smoke test demonstrates the need.
-- Prefer additive tactic syntax and helper macros over changing Paco/gpaco
-  theorem statements.
-- Keep the generated arity-`0..14` dispatch model unless proofs need dispatch
-  outside the generated library surface.
-- Keep failing or aspirational tactic behavior documented, not imported as a
-  failing declaration.
-- Validate every tactic milestone with `lake build`, tactic smoke tests, a
-  placeholder scan, and `git diff --check`.
+Status: completed for the first pass on 2026-05-06.
 
-## Milestone T1: Parity Audit
+Reviewed Lean files:
 
-- Compare the Lean tactic surface against Rocq `pacotac.v`, `gpacotac.v`, and
-  the public tutorial/example workflows.
-- Classify gaps into:
-  - already covered by Lean syntax;
-  - useful convenience;
-  - Rocq Ltac plumbing that should stay unported unless a proof needs it.
-- Record the result in `PORTING_SUMMARY.md` and keep `TACTIC_IMPROVEMENT_PLAN.md`
-  synchronized with the chosen priorities.
+- `Paco/Tactic.lean`
+- `Paco/GpacoTactic.lean`
+- `Paco/TacticSmoke.lean`
 
-## Milestone T2: Destruction And Inversion Ergonomics
+Compared Rocq files:
 
-- Improve `pdestruct` and `pinversion` only around common Paco proof shapes.
-- Check whether users still need to manually introduce monotonicity hypotheses
-  before `punfold`, `pdestruct`, or `pinversion`.
-- Add smoke tests for the expected names and goal shapes before changing tactic
-  expansion.
-- Avoid recreating Rocq's full hypothesis marking and context-revert machinery
-  unless a concrete Lean proof gets blocked by its absence.
+- `paco-rocq/src/pacotac.v`
+- `paco-rocq/src/pacotac_internal.v`
+- `paco-rocq/src/gpacotac.v`
 
-## Milestone T3: Cofix Setup Ergonomics
+Conclusion: the Lean port already has the visible tactic names for Paco and
+Gpaco arities `0..14`, including the explicit `using` forms. The remaining work
+is mostly semantic parity around theorem selection, context marking/reverting,
+cofix post-processing, exact `pclearbot`/`pinversion` behavior, and Rocq
+`eauto with paco` side-goal automation. See
+`TACTIC_COMPATIBILITY_MATRIX.md` for the reviewed surface so we do not repeat
+implemented work.
 
-- Re-evaluate `pcofix` and `gcofix` after more example proofs are ported.
-- Consider optional helper syntax for the common pattern:
-  introduce parameters, name the accumulation relation, name the coinduction
-  hypothesis, and expose the original goal relation.
-- Keep `pcofix ... using ...` and `gcofix ... using ...` as the explicit escape
-  hatch for non-default accumulation lemmas.
-- Do not add implicit context generalization until there is a proof where the
-  explicit Lean script is materially worse.
+## Milestone C0: Inventory And Duplicate Avoidance
 
-## Milestone T4: Upto And Closure Workflow
+Status: done for the initial review.
 
-- Review `gbase`, `gclo`, `grclo`, `guclo`, `glecpn`, `gupaco`, and `gpaco`
-  usage in `ExampleUpto.lean` and future examples.
-- Add small wrappers only if a repeated proof pattern appears around companion
-  closure, rclo composition, or `gpaco*_uclo`.
-- Keep `gmonauto` narrow: generated gpaco compatibility and Paco monotonicity,
-  not a broad hint database.
+- Record the current Lean tactic surface.
+- Record Rocq tactics and helper roles that are missing or only partially
+  represented in Lean.
+- Keep the review in `TACTIC_COMPATIBILITY_MATRIX.md`.
+- Before each later milestone, update the matrix rather than reimplementing a
+  tactic that is already covered.
 
-## Milestone T5: Error Quality And Documentation
+## Milestone C1: Compatibility Test Plan
 
-- Add short tactic examples to `DETAILS.md` for the stable forms:
-  `pcofix ... using ...`, `gcofix ... using ...`, `ginit`, `gunfoldbot`, and
-  `gmonauto`.
-- Where Lean parser failures are confusing, prefer one or two supported syntax
-  variants over many aliases.
-- Keep `Paco/TacticSmoke.lean` as the executable reference for supported
-  tactic workflows.
+- Add or document small compatibility tests for every missing behavior before
+  editing the tactic implementation.
+- Keep tests that are expected to fail outside the imported build until the
+  corresponding milestone starts.
+- Cover:
+  - `pclearbot` on hypotheses containing `botN`;
+  - `pdestruct` versus `pinversion`;
+  - reverse fold/unfold tactics;
+  - generic and arity-specific `pcofix`/`gcofix` forms;
+  - `gcofix_old` fallback behavior;
+  - side goals normally solved by `eauto with paco`.
 
-## Non-Goals For Now
+## Milestone C2: Theorem Selection Layer
 
-- No `PacoClass`-style dispatch layer unless generated arity dispatch becomes a
-  real limitation.
-- No broad Rocq hint-database clone.
-- No full port of internal Ltac helpers such as `_paco_mark*`,
-  `paco_revert_hyp`, or `under_forall` without a concrete blocked proof.
-- No changes to the Paco/gpaco theorem surface just to make tactics shorter.
+Rocq's `paco_class` is not just noise: it centralizes theorem selection for
+`pacoacc`, `pacomult`, `pacofold`, and `pacounfold`.
+
+- Decide whether to implement a Lean `PacoClass`-style internal layer or keep
+  generated direct dispatch as the official replacement.
+- If direct dispatch stays, make it an explicit compatibility decision and keep
+  the generated dispatch complete for arities `0..14`.
+- Ensure `pfold`, `pstep`, `punfold`, `pmult`, and default `pcofix` select the
+  same arity-specific theorem a Rocq user would expect from the goal or
+  hypothesis shape.
+- Add tests that exercise theorem selection through the public tactics, not
+  through private helper names.
+
+## Milestone C3: Paco Public Tactic Semantics
+
+- Port or replace the user-visible role of `under_forall`, `repeat red`, and
+  marked-context reversion for `pfold`, `pstep`, `pmult`, and reverse tactics.
+- Improve `pclearbot` toward Rocq's `pclearbotH` behavior, including targeted
+  cleanup of hypotheses containing `botN`.
+- Make `pinversion` distinct from `pdestruct` where Lean has an equivalent
+  inversion behavior that matters for example proofs.
+- Keep existing successful smoke tests stable while adding narrower tests for
+  the new behavior.
+
+## Milestone C4: Paco Cofix Context Machinery
+
+This is the largest missing Rocq tactic role.
+
+- Port the effect of `_paco_mark`, `_paco_foo`, `paco_ex`, `paco_and`,
+  `paco_generalize_hyp`, `paco_destruct_hyp`, and `paco_revert_hyp` where they
+  affect public `pcofix` behavior.
+- Port or replace `paco_preN`, `paco_postN`, `paco_post_matchN`,
+  `paco_simp_hypN`, and generated coinduction-hypothesis cleanup for arities
+  `0..14`.
+- Make generic `pcofix CIH using lem with r` recover the arity from the supplied
+  accumulation lemma, as Rocq does, or document a Lean-equivalent implementation
+  that accepts the same proof scripts in practice.
+- Preserve current direct forms `pcofixN CIH`, `pcofixN CIH with r`, and
+  `pcofixN CIH using lem with r`.
+
+## Milestone C5: Gpaco Public Tactic Semantics
+
+- Align `ginit`, `gbase`, `gclo`, `grclo`, `gstep`, `gfinal`, `gupaco`,
+  `gpaco`, `guclo`, and `glecpn` with the Rocq target-shape dispatch behavior.
+- Revisit the current direct implementations that try arities `14` down to `0`
+  and confirm they match Rocq's `context[gpacoN]`/`context[pacoN]` selection in
+  translated examples.
+- Port or replace the public behavior of `gcofix` and `gcofix_old`, including
+  target detection and the standard side goal solved by `eauto with paco`.
+- Preserve current explicit `gcofixN` and `gcofix ... using ...` forms.
+
+## Milestone C6: Paco Hint Automation Parity
+
+- Inventory the Rocq `HintDb paco` entries and the side goals solved by
+  `eauto with paco`.
+- Extend `pmonauto` and `gmonauto`, or add a dedicated internal helper, only for
+  those side goals.
+- Avoid broad, unpredictable automation. The goal is parity for Paco scripts,
+  not a general proof-search tactic.
+- Add smoke tests that fail if a standard monotonicity or compatibility side
+  goal stops being solved automatically.
+
+## Milestone C7: Script Parity Validation
+
+- Translate representative tactic scripts from `tutorial.v`, `examples.v`, and
+  `example_upto.v` as literally as Lean allows.
+- Prefer adapting tactics over rewriting proofs when a Rocq tactic feature is
+  clearly responsible for the gap.
+- Keep `Paco/TacticSmoke.lean` as the executable compatibility reference.
+- Final validation for this track:
+
+```sh
+lake build
+rg -n "\bsorry\b|\badmit\b|\baxiom\b|unsafe" Paco Paco.lean
+git diff --check
+```
+
+## Deferred Until Compatibility Is Done
+
+- Lean-preferred alternative syntax.
+- Parser aliases whose only value is Lean style.
+- Coinductive/codata features unrelated to Paco tactic parity.
+- Generator maintenance beyond changes required to keep arity `0..14` tactic
+  behavior consistent.
