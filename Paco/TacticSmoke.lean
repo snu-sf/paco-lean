@@ -4,6 +4,68 @@ import Paco.ExampleUpto
 namespace Paco
 namespace TacticSmoke
 
+def SelectGf0 (_r : Rel0) : Rel0 := True
+
+def SelectGf1 (_r : Rel1 Nat) : Rel1 Nat := fun _ => True
+
+theorem selectGf0_mon : Monotone0 SelectGf0 := by
+  intro _r _r' _h _le
+  trivial
+
+theorem selectGf1_mon : Monotone1 SelectGf1 := by
+  intro _x _r _r' _h _le
+  trivial
+
+theorem smoke_select_pfold0 :
+    paco0 SelectGf0 Bot0 := by
+  pfold
+  trivial
+
+theorem smoke_select_punfold0
+    (h : paco0 SelectGf0 Bot0) :
+    True := by
+  have hmon : Monotone0 SelectGf0 := selectGf0_mon
+  punfold h
+  exact h
+
+theorem smoke_select_pmult0
+    (h : paco0 SelectGf0 (upaco0 SelectGf0 Bot0)) :
+    paco0 SelectGf0 Bot0 := by
+  pmult
+  exact h
+
+theorem smoke_select_pcofix0 :
+    True <0= paco0 SelectGf0 Bot0 := by
+  pcofix CIH with rr
+  intro _h
+  pfold
+  trivial
+
+theorem smoke_select_pfold1 (n : Nat) :
+    paco1 SelectGf1 Bot1 n := by
+  pfold
+  trivial
+
+theorem smoke_select_punfold1
+    {n : Nat} (h : paco1 SelectGf1 Bot1 n) :
+    True := by
+  have hmon : Monotone1 SelectGf1 := selectGf1_mon
+  punfold h
+  exact h
+
+theorem smoke_select_pmult1
+    {n : Nat} (h : paco1 SelectGf1 (upaco1 SelectGf1 Bot1) n) :
+    paco1 SelectGf1 Bot1 n := by
+  pmult
+  exact h
+
+theorem smoke_select_pcofix1 :
+    (fun _ : Nat => True) <1= paco1 SelectGf1 Bot1 := by
+  pcofix CIH with rr
+  intro _n _h
+  pfold
+  trivial
+
 theorem smoke_pfold_seq (n : Nat) (s : Examples.Stream) :
     Examples.seq (Examples.Stream.scons n s) (Examples.Stream.scons n s) := by
   pfold

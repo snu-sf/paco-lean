@@ -67,6 +67,8 @@ behavior becomes implemented.
 
 ## Milestone C2: Theorem Selection Layer
 
+Status: done on 2026-05-06.
+
 Rocq's `paco_class` is not just noise: it centralizes theorem selection for
 `pacoacc`, `pacomult`, `pacofold`, and `pacounfold`.
 
@@ -79,6 +81,14 @@ Rocq's `paco_class` is not just noise: it centralizes theorem selection for
   hypothesis shape.
 - Add tests that exercise theorem selection through the public tactics, not
   through private helper names.
+
+Decision: keep generated direct dispatch as the Lean compatibility mechanism
+for arities `0..14`. This covers the user-visible theorem-selection role of
+Rocq `paco_class` for the generated library surface, while avoiding an internal
+typeclass layer that would be harder to debug and currently adds no needed
+extension point. `Paco/TacticSmoke.lean` now has arity-`0` and arity-`1`
+selection tests for `pfold`, `punfold`, `pmult`, and default `pcofix`; existing
+example smoke tests continue to cover arity `2`.
 
 ## Milestone C3: Paco Public Tactic Semantics
 

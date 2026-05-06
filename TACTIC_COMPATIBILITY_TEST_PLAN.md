@@ -21,6 +21,10 @@ reimplemented:
 
 | Area | Smoke theorem |
 |---|---|
+| direct `pfold` theorem selection, arity 0/1 | `smoke_select_pfold0`, `smoke_select_pfold1` |
+| direct `punfold H` theorem selection, arity 0/1 | `smoke_select_punfold0`, `smoke_select_punfold1` |
+| direct `pmult` theorem selection, arity 0/1 | `smoke_select_pmult0`, `smoke_select_pmult1` |
+| direct default `pcofix` theorem selection, arity 0/1 | `smoke_select_pcofix0`, `smoke_select_pcofix1` |
 | `pfold` | `smoke_pfold_seq` |
 | `punfold H` with explicit monotonicity | `smoke_punfold_seq` |
 | `pdestruct H` broad behavior | `smoke_pdestruct_seq` |

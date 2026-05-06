@@ -11,15 +11,20 @@ already implemented wrappers. The status labels are about Rocq compatibility:
 
 The corresponding test plan is in `TACTIC_COMPATIBILITY_TEST_PLAN.md`.
 
+Milestone C2 decision: direct generated dispatch is the Lean replacement for
+Rocq `paco_class` theorem selection on the generated arity-`0..14` surface.
+The class layer itself remains unported unless a later proof needs extension
+outside that surface.
+
 ## Implemented Lean Surface
 
 | Lean tactic | Rocq counterpart | Status | Notes |
 |---|---|---|---|
 | `pmonauto` | `pmonauto`, `eauto with paco` subset | partial | Handles common monotonicity and simple inclusion goals; not a full Rocq hint database. |
-| `pfold` | `pfold` | partial | Direct arity dispatch works; does not yet reproduce all `under_forall` context behavior. |
+| `pfold` | `pfold` | partial | C2 theorem selection covered by direct dispatch; remaining gap is `under_forall` context behavior. |
 | `pstep` | `pstep` | partial | Alias of `pfold`, as in Rocq. Same context caveat. |
-| `punfold H` | `punfold H` | partial | Direct arity dispatch works when required monotonicity is available; Rocq uses `paco_class` and `eauto with paco`. |
-| `pmult` | `pmult` | partial | Direct arity dispatch works; theorem-selection role of `paco_class` is not separately represented. |
+| `punfold H` | `punfold H` | partial | C2 theorem selection covered by direct dispatch; remaining gap is full `eauto with paco` side-goal behavior. |
+| `pmult` | `pmult` | partial | C2 theorem selection covered by direct dispatch. |
 | `pfold_reverse` | `pfold_reverse` | partial | Name and arity dispatch exist; needs tests for Rocq-style target shapes. |
 | `pstep_reverse` | `pstep_reverse` | partial | Alias of `pfold_reverse`, as in Rocq. |
 | `punfold_reverse H` | `punfold_reverse H` | partial | Name and dispatch exist; needs tests against hypothesis shapes. |
@@ -52,7 +57,7 @@ The corresponding test plan is in `TACTIC_COMPATIBILITY_TEST_PLAN.md`.
 
 | Rocq feature or role | Lean status | Next action |
 |---|---|---|
-| `paco_class`, `pacoacc`, `pacomult`, `pacofold`, `pacounfold` | missing as a layer; replaced by direct dispatch | Milestone C2 decides whether to add a Lean class/helper layer or document direct dispatch as the replacement. |
+| `paco_class`, `pacoacc`, `pacomult`, `pacofold`, `pacounfold` | intentionally replaced by direct dispatch for arities `0..14` | Revisit only if a later proof needs extension beyond generated arities. |
 | `HintDb paco`, `eauto with paco` | partial | Milestone C6 inventories hint uses and extends `pmonauto`/`gmonauto` only where needed. |
 | `under_forall` | partial | Milestones C3 and C5 port or replace its public effect on universally quantified goals. |
 | `_paco_mark`, `_paco_foo` | missing | Needed only if we port Rocq-style context marking for cofix setup. |

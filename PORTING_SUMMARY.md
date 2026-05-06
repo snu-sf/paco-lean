@@ -85,6 +85,9 @@ distinguish already implemented wrappers from missing Rocq helper roles such as
 `paco_class`, context marking/reversion, `paco_preN`/`paco_postN`, and full
 `eauto with paco` behavior.
 
+The current theorem-selection decision is to keep generated direct dispatch as
+the Lean replacement for Rocq `paco_class` on arities `0..14`.
+
 ## Tutorial And Examples
 
 | Rocq source | Lean validation |
