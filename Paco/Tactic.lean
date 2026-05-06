@@ -1,6 +1,39 @@
+import Lean
 import Paco.PacoAll
 
+open Lean Elab Tactic Meta
+
 namespace Paco
+
+private def pacoUserLocalDecls (mvarId : MVarId) : MetaM (Array LocalDecl) := do
+  let mdecl ← mvarId.getDecl
+  pure <| mdecl.lctx.foldl (init := #[]) fun acc decl =>
+    if decl.isImplementationDetail then acc else acc.push decl
+
+private def pacoIntroName (name : Name) : TacticM Unit := do
+  let id : TSyntax `ident := ⟨mkIdent name⟩
+  evalTactic (← `(tactic| intro $id:ident))
+
+private def pacoRunExistingContextualized (core : TSyntax `tactic) : TacticM Unit := do
+  let mvarId ← getMainGoal
+  let decls ← pacoUserLocalDecls mvarId
+  if decls.isEmpty then
+    throwError "no local context to revert"
+  let fvars := decls.map (·.fvarId)
+  let names := decls.map (·.userName)
+  let (_fvars, mvarId) ← mvarId.revert fvars.reverse
+  replaceMainGoal [mvarId]
+  evalTactic core
+  for name in names do
+    pacoIntroName name
+
+private def pacoRunWithContextFallback (core : TSyntax `tactic) : TacticM Unit := do
+  let saved ← saveState
+  try
+    pacoRunExistingContextualized core
+  catch _ =>
+    saved.restore
+    evalTactic core
 
 macro "pmonauto" : tactic =>
   `(tactic|
@@ -58,6 +91,15 @@ macro "pmonauto" : tactic =>
               Paco.paco10_mon, Paco.upaco10_mon, Paco.paco11_mon, Paco.upaco11_mon,
               Paco.paco12_mon, Paco.upaco12_mon, Paco.paco13_mon, Paco.upaco13_mon,
               Paco.paco14_mon, Paco.upaco14_mon])
+
+syntax "_paco_pcofix_using " term " with " ident " as " ident : tactic
+elab_rules : tactic
+  | `(tactic| _paco_pcofix_using $lem:term with $rr:ident as $cih:ident) => do
+      pacoRunWithContextFallback
+        (← `(tactic|
+          (apply $lem <;> first
+            | pmonauto
+            | intro $rr _ $cih)))
 
 macro "_paco_pfold_dispatch" : tactic =>
   `(tactic|
@@ -203,227 +245,227 @@ macro_rules
 syntax "pcofix14 " ident : tactic
 macro_rules
   | `(tactic| pcofix14 $cih:ident) =>
-      `(tactic| apply Paco.paco14_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco14_acc with r as $cih)
 
 syntax "pcofix14 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix14 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco14_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco14_acc with $rr as $cih)
 
 syntax "pcofix14 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix14 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix13 " ident : tactic
 macro_rules
   | `(tactic| pcofix13 $cih:ident) =>
-      `(tactic| apply Paco.paco13_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco13_acc with r as $cih)
 
 syntax "pcofix13 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix13 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco13_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco13_acc with $rr as $cih)
 
 syntax "pcofix13 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix13 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix12 " ident : tactic
 macro_rules
   | `(tactic| pcofix12 $cih:ident) =>
-      `(tactic| apply Paco.paco12_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco12_acc with r as $cih)
 
 syntax "pcofix12 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix12 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco12_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco12_acc with $rr as $cih)
 
 syntax "pcofix12 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix12 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix11 " ident : tactic
 macro_rules
   | `(tactic| pcofix11 $cih:ident) =>
-      `(tactic| apply Paco.paco11_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco11_acc with r as $cih)
 
 syntax "pcofix11 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix11 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco11_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco11_acc with $rr as $cih)
 
 syntax "pcofix11 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix11 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix10 " ident : tactic
 macro_rules
   | `(tactic| pcofix10 $cih:ident) =>
-      `(tactic| apply Paco.paco10_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco10_acc with r as $cih)
 
 syntax "pcofix10 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix10 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco10_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco10_acc with $rr as $cih)
 
 syntax "pcofix10 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix10 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix9 " ident : tactic
 macro_rules
   | `(tactic| pcofix9 $cih:ident) =>
-      `(tactic| apply Paco.paco9_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco9_acc with r as $cih)
 
 syntax "pcofix9 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix9 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco9_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco9_acc with $rr as $cih)
 
 syntax "pcofix9 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix9 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix8 " ident : tactic
 macro_rules
   | `(tactic| pcofix8 $cih:ident) =>
-      `(tactic| apply Paco.paco8_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco8_acc with r as $cih)
 
 syntax "pcofix8 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix8 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco8_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco8_acc with $rr as $cih)
 
 syntax "pcofix8 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix8 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix7 " ident : tactic
 macro_rules
   | `(tactic| pcofix7 $cih:ident) =>
-      `(tactic| apply Paco.paco7_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco7_acc with r as $cih)
 
 syntax "pcofix7 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix7 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco7_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco7_acc with $rr as $cih)
 
 syntax "pcofix7 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix7 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix6 " ident : tactic
 macro_rules
   | `(tactic| pcofix6 $cih:ident) =>
-      `(tactic| apply Paco.paco6_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco6_acc with r as $cih)
 
 syntax "pcofix6 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix6 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco6_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco6_acc with $rr as $cih)
 
 syntax "pcofix6 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix6 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix5 " ident : tactic
 macro_rules
   | `(tactic| pcofix5 $cih:ident) =>
-      `(tactic| apply Paco.paco5_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco5_acc with r as $cih)
 
 syntax "pcofix5 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix5 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco5_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco5_acc with $rr as $cih)
 
 syntax "pcofix5 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix5 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix4 " ident : tactic
 macro_rules
   | `(tactic| pcofix4 $cih:ident) =>
-      `(tactic| apply Paco.paco4_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco4_acc with r as $cih)
 
 syntax "pcofix4 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix4 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco4_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco4_acc with $rr as $cih)
 
 syntax "pcofix4 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix4 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix3 " ident : tactic
 macro_rules
   | `(tactic| pcofix3 $cih:ident) =>
-      `(tactic| apply Paco.paco3_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco3_acc with r as $cih)
 
 syntax "pcofix3 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix3 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco3_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco3_acc with $rr as $cih)
 
 syntax "pcofix3 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix3 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix2 " ident : tactic
 macro_rules
   | `(tactic| pcofix2 $cih:ident) =>
-      `(tactic| apply Paco.paco2_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco2_acc with r as $cih)
 
 syntax "pcofix2 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix2 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco2_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco2_acc with $rr as $cih)
 
 syntax "pcofix2 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix2 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix1 " ident : tactic
 macro_rules
   | `(tactic| pcofix1 $cih:ident) =>
-      `(tactic| apply Paco.paco1_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco1_acc with r as $cih)
 
 syntax "pcofix1 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix1 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco1_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco1_acc with $rr as $cih)
 
 syntax "pcofix1 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix1 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix0 " ident : tactic
 macro_rules
   | `(tactic| pcofix0 $cih:ident) =>
-      `(tactic| apply Paco.paco0_acc; intro _ _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco0_acc with r as $cih)
 
 syntax "pcofix0 " ident " with " ident : tactic
 macro_rules
   | `(tactic| pcofix0 $cih:ident with $rr:ident) =>
-      `(tactic| apply Paco.paco0_acc; intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using Paco.paco0_acc with $rr as $cih)
 
 syntax "pcofix0 " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix0 $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix " ident : tactic
 macro_rules
@@ -470,7 +512,7 @@ macro_rules
 syntax "pcofix " ident " using " term " with " ident : tactic
 macro_rules
   | `(tactic| pcofix $cih:ident using $lem:term with $rr:ident) =>
-      `(tactic| apply $lem <;> first | pmonauto | intro $rr _ $cih)
+      `(tactic| _paco_pcofix_using $lem with $rr as $cih)
 
 syntax "pcofix " ident " using " term : tactic
 macro_rules

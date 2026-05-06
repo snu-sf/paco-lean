@@ -39,6 +39,9 @@ reimplemented:
 | `pcofix CIH with r` | `smoke_pcofix_with` |
 | `pcofix CIH using lem with r` | `smoke_pcofix_using` |
 | `pcofix2 CIH using lem with r` | `smoke_pcofix2_using` |
+| `pcofix` after introduced locals | `smoke_pcofix_after_intro` |
+| `pcofix ... using ...` after introduced locals | `smoke_pcofix_using_after_intro` |
+| `pcofix2 ... using ...` after introduced locals | `smoke_pcofix2_using_after_intro` |
 | `gfinal` | `smoke_gfinal` |
 | `gmonauto` for companion compatibility | `smoke_gmonauto_cpn_wcompat` |
 | `ginit` plus `gstep` | `smoke_ginit_gstep` |
@@ -57,9 +60,9 @@ reimplemented:
 | C1-PINV-01 | `pinversion H` uses inversion-like behavior, not just case splitting. | Covered by C3 indexed-refinement smoke test. | Done C3 |
 | C1-REV-01 | `pfold_reverse`/`pstep_reverse` select the right `pacoN_unfold` from the target shape. | Covered by C3 smoke tests. | Done C3 |
 | C1-REV-02 | `punfold_reverse H` selects the right `pacoN_fold` from the hypothesis shape. | Covered by C3 smoke tests. | Done C3 |
-| C1-PCOFIX-01 | Generic `pcofix CIH using lem with r` infers arity from `lem`. | Partial: Lean applies `lem` directly. | C4 |
-| C1-PCOFIX-02 | `pcofix` generalizes and reverts context around the coinduction setup. | Missing. | C4 |
-| C1-PCOFIX-03 | Generated `paco_postN` cleanup produces a usable CIH after `pcofixN`. | Missing. | C4 |
+| C1-PCOFIX-01 | Generic `pcofix CIH using lem with r` infers arity from `lem`. | Covered for direct goals and introduced-local arity-2 goals by applying `lem` through the C4 context wrapper. | Done C4 |
+| C1-PCOFIX-02 | `pcofix` generalizes and reverts context around the coinduction setup. | Covered for existing local context by the C4 Lean elaborator wrapper. | Done C4 |
+| C1-PCOFIX-03 | Generated `paco_postN` cleanup produces a usable CIH after `pcofixN`. | Covered for introduced arity-2 locals; full Rocq sigma-packaging remains a C7 validation risk. | Done C4 |
 | C1-GPAC-01 | `ginit`, `gstep`, `gfinal`, `gbase`, `gclo`, `grclo`, `gupaco`, and `gpaco` dispatch from Rocq-style target context. | Partial: direct dispatch exists. | C5 |
 | C1-GUCL-01 | `guclo H` applies closure evidence and solves standard Paco side goals. | Partial. | C5/C6 |
 | C1-GCOFIX-01 | `gcofix CIH with r` detects explicit `@gpacoN ... gf` targets and routes through `pcofix`. | Partial: direct Lean cofix exists. | C5 |
@@ -110,8 +113,8 @@ example (h : Examples.SeqStep (upaco2 Examples.SeqStep Bot2) s t) :
 ### C1-PCOFIX-01 and C1-PCOFIX-02
 
 ```lean
--- Goal: generic `pcofix` should behave like Rocq's arity-inference wrapper and
--- preserve/rebuild the local context so the generated CIH is usable.
+-- Goal: generic `pcofix` should preserve/rebuild existing local context so the
+-- generated CIH is usable. C4 covers this shape for introduced arity-2 locals.
 example (P : Rel2 (fun _ : Examples.Stream => Examples.Stream))
     (hP : P <2= Examples.seq) : P <2= Examples.seq := by
   pcofix CIH using Paco.paco2_acc with r

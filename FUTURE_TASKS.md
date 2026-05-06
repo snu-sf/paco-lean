@@ -70,9 +70,10 @@ new compatibility track started.
 
 ## Rocq Ltac Plumbing And Hints
 
-- Decide whether Rocq's internal Ltac helpers have useful Lean analogues:
-  `under_forall`, `_paco_mark*`, `paco_revert_hyp`, and related context
-  management helpers are not ported.
+- Finish any Rocq Ltac helper behavior that translated scripts still need.
+  Current Paco tactics cover `under_forall` for fold-style tactics and existing
+  local-context reversion for `pcofix`; full `paco_preN` sigma packaging remains
+  a validation risk.
 - Keep replacing Rocq hint-database behavior with explicit Lean automation
   unless a real use case justifies a broader automation layer.
 

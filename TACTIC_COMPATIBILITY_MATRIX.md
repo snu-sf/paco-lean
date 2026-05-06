@@ -31,9 +31,9 @@ outside that surface.
 | `pclearbot` | `pclearbot`, `pclearbotH` role | covered | Public cleanup role covered by unfolding `upaco`, `upacoN`, `UnionRelN`, `UnionN`, and `BotN`. |
 | `pdestruct H` | `pdestruct H` | partial | Current implementation is `punfold; cases; pclearbot`, matching the broad idea. |
 | `pinversion H` | `pinversion H` | covered | C3 gives it a distinct unfold/cases/substitution cleanup sequence. |
-| `pcofix0` ... `pcofix14` | `pcofix0` ... `pcofix14 using lem with r` plus generated support | partial | Direct forms and `using` forms exist; Rocq `paco_preN`/`paco_postN` cleanup is not ported. |
-| `pcofix CIH` / `pcofix CIH with r` | `pcofix CIH [with r]` | partial | Applies direct arity accumulation lemmas; lacks full context-generalizing plumbing. |
-| `pcofix CIH using lem [with r]` | same | partial | Applies supplied lemma, but does not yet infer arity and run Rocq-style pre/post processing. |
+| `pcofix0` ... `pcofix14` | `pcofix0` ... `pcofix14 using lem with r` plus generated support | partial | C4 adds existing-local context reversion/restoration for all forms; full Rocq sigma packaging is not literal. |
+| `pcofix CIH` / `pcofix CIH with r` | `pcofix CIH [with r]` | partial | Direct relation-level behavior plus C4 introduced-local context support. |
+| `pcofix CIH using lem [with r]` | same | partial | Supplied lemma is applied through the C4 context wrapper; arity-2 introduced-local shape is smoke-tested. |
 | `gmonauto` | no direct Rocq tactic | extra | Lean helper for gpaco companion compatibility side goals. |
 | `ginit` | `ginit` | partial | Direct arity dispatch exists; needs validation against Rocq `under_forall` and target-shape behavior. |
 | `gbase` | `gbase` | partial | Direct arity dispatch exists. |
@@ -60,13 +60,13 @@ outside that surface.
 | `paco_class`, `pacoacc`, `pacomult`, `pacofold`, `pacounfold` | intentionally replaced by direct dispatch for arities `0..14` | Revisit only if a later proof needs extension beyond generated arities. |
 | `HintDb paco`, `eauto with paco` | partial | Milestone C6 inventories hint uses and extends `pmonauto`/`gmonauto` only where needed. |
 | `under_forall` | covered for Paco public tactics | C3 covers `pfold`, `pstep`, `pmult`, `pfold_reverse`, and `pstep_reverse`; gpaco tactics are tracked in C5. |
-| `_paco_mark`, `_paco_foo` | missing | Needed only if we port Rocq-style context marking for cofix setup. |
-| `paco_ex`, `paco_and` | missing | Needed for faithful context generalization/reconstruction in cofix setup. |
-| `paco_generalize_hyp`, `paco_destruct_hyp`, `paco_revert_hyp` | missing | Milestone C4 covers the user-visible cofix behavior. |
-| `paco_pre0` ... `paco_pre14` | missing | Milestone C4. |
-| `paco_post0` ... `paco_post14` | missing | Milestone C4. |
-| `paco_post_matchN`, `paco_post_simpN`, `paco_simp_hypN` | missing | Milestone C4, especially for clean coinduction hypotheses. |
-| generic Rocq `pcofix` arity inference from `lem` type | partial | Lean generic `using` form currently applies `lem` directly; Milestone C4 decides how to recover Rocq behavior. |
+| `_paco_mark`, `_paco_foo` | intentionally replaced for current public behavior | C4 uses Lean elaborator state instead of marker hypotheses. |
+| `paco_ex`, `paco_and` | partial replacement | Existing local context is reverted/restored; full Rocq sigma packaging is deferred to C7 validation if needed. |
+| `paco_generalize_hyp`, `paco_destruct_hyp`, `paco_revert_hyp` | partial replacement | C4 covers the user-visible existing-local cofix behavior. |
+| `paco_pre0` ... `paco_pre14` | partial replacement | C4 wrapper works for direct and introduced-local smoke tests; not a literal generated pre tactic. |
+| `paco_post0` ... `paco_post14` | partial replacement | C4 restores original local names after applying the accumulation lemma. |
+| `paco_post_matchN`, `paco_post_simpN`, `paco_simp_hypN` | partial replacement | Usable CIH is smoke-tested for arity 2; broader Rocq cleanup remains a validation risk. |
+| generic Rocq `pcofix` arity inference from `lem` type | partial | Lean generic `using` form applies `lem` through C4 context wrapping; tested for arity 2. |
 | `pclearbotH H` | replaced by stronger public `pclearbot` simplification | No separate Lean helper exposed. |
 | Rocq `pinversion H` | covered by public `pinversion` | Implemented as unfold/cases/substitution cleanup. |
 | `gcofix_old` | missing | Milestone C5 decides whether a fallback is still needed in Lean and ports it if proof scripts depend on it. |

@@ -201,6 +201,45 @@ theorem smoke_pcofix2_using :
       pfold
       exact Examples.SeqStep.cons n (Or.inr (CIH _ _ rfl))
 
+theorem smoke_pcofix_after_intro :
+    (fun s t : Examples.Stream => s = t) <2= Examples.seq := by
+  intro s t h
+  pcofix CIH with rr
+  subst t
+  cases s with
+  | snil =>
+      pfold
+      exact Examples.SeqStep.nil
+  | scons n s =>
+      pfold
+      exact Examples.SeqStep.cons n (Or.inr (CIH _ _ rfl))
+
+theorem smoke_pcofix_using_after_intro :
+    (fun s t : Examples.Stream => s = t) <2= Examples.seq := by
+  intro s t h
+  pcofix CIH using Paco.paco2_acc with rr
+  subst t
+  cases s with
+  | snil =>
+      pfold
+      exact Examples.SeqStep.nil
+  | scons n s =>
+      pfold
+      exact Examples.SeqStep.cons n (Or.inr (CIH _ _ rfl))
+
+theorem smoke_pcofix2_using_after_intro :
+    (fun s t : Examples.Stream => s = t) <2= Examples.seq := by
+  intro s t h
+  pcofix2 CIH using Paco.paco2_acc with rr
+  subst t
+  cases s with
+  | snil =>
+      pfold
+      exact Examples.SeqStep.nil
+  | scons n s =>
+      pfold
+      exact Examples.SeqStep.cons n (Or.inr (CIH _ _ rfl))
+
 theorem smoke_gfinal {s t : ExampleUpto.Stream}
     (h : ExampleUpto.sim s t) :
     gpaco2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen) Bot2 Bot2 s t := by

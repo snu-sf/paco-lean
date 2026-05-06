@@ -75,9 +75,10 @@ The direct `pcofix` and `gcofix` wrappers introduce an accumulation relation
 and apply the matching `pacoN_acc` or `gpacoN_cofix` theorem. They support the
 `with r` naming form. `pcofix CIH using lemma with r` and
 `gcofix CIH using lemma with r` are also available for explicit accumulation
-lemmas; they apply the supplied theorem and then introduce the accumulation
-relation and coinduction hypothesis. Broad context-revert plumbing remains a
-future task.
+lemmas. Paco `pcofix` forms now also preserve an existing local context by
+reverting it before the accumulation lemma and restoring the original local
+names afterward. The remaining Rocq gap is full `paco_preN` sigma packaging for
+every `pcofix; intros` shape.
 
 The automation layer stays intentionally small. `pmonauto` covers Paco
 monotonicity and simple inclusion goals. `gmonauto` extends it on the gpaco

@@ -114,7 +114,7 @@ uses its own unfold/cases/substitution cleanup sequence instead of aliasing
 
 ## Milestone C4: Paco Cofix Context Machinery
 
-This is the largest missing Rocq tactic role.
+Status: done for the existing-local-context slice on 2026-05-06.
 
 - Port the effect of `_paco_mark`, `_paco_foo`, `paco_ex`, `paco_and`,
   `paco_generalize_hyp`, `paco_destruct_hyp`, and `paco_revert_hyp` where they
@@ -127,6 +127,20 @@ This is the largest missing Rocq tactic role.
   that accepts the same proof scripts in practice.
 - Preserve current direct forms `pcofixN CIH`, `pcofixN CIH with r`, and
   `pcofixN CIH using lem with r`.
+
+Decision: replace the marker/revert part of Rocq's machinery with a Lean
+elaborator wrapper used by all public Paco `pcofix` forms. When a proof has an
+existing local context, the wrapper reverts those locals, applies the selected
+accumulation lemma, and restores the original local names. This preserves the
+old relation-level scripts while accepting the common Rocq pattern where
+arguments and hypotheses have already been introduced before `pcofix`.
+
+The full Rocq `paco_preN` sigma-packaging behavior for every `pcofix; intros`
+shape is not ported literally. The current Lean behavior is tested for generic,
+generic-`using`, and arity-specific-`using` pcofix after introduced arity-2
+locals. If C7 script validation finds a translated proof that depends on the
+remaining sigma-packaging details, that should become a focused follow-up
+rather than a rewrite of the working context wrapper.
 
 ## Milestone C5: Gpaco Public Tactic Semantics
 
