@@ -47,6 +47,8 @@ Status: done for the initial review.
 
 ## Milestone C1: Compatibility Test Plan
 
+Status: done for the initial plan on 2026-05-06.
+
 - Add or document small compatibility tests for every missing behavior before
   editing the tactic implementation.
 - Keep tests that are expected to fail outside the imported build until the
@@ -58,6 +60,10 @@ Status: done for the initial review.
   - generic and arity-specific `pcofix`/`gcofix` forms;
   - `gcofix_old` fallback behavior;
   - side goals normally solved by `eauto with paco`.
+
+Deliverable: `TACTIC_COMPATIBILITY_TEST_PLAN.md`. Later milestones should move
+the relevant planned cases into executable Lean smoke tests as the tactic
+behavior becomes implemented.
 
 ## Milestone C2: Theorem Selection Layer
 

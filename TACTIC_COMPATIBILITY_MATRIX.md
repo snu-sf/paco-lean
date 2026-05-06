@@ -9,6 +9,8 @@ already implemented wrappers. The status labels are about Rocq compatibility:
 - `missing`: the Rocq feature or role has no Lean counterpart yet;
 - `extra`: useful Lean helper, not a Rocq public tactic.
 
+The corresponding test plan is in `TACTIC_COMPATIBILITY_TEST_PLAN.md`.
+
 ## Implemented Lean Surface
 
 | Lean tactic | Rocq counterpart | Status | Notes |

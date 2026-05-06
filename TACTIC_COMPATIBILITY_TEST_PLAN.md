@@ -1,0 +1,134 @@
+# Paco Lean Tactic Compatibility Test Plan
+
+This file is the Milestone C1 deliverable. It records the tests we need before
+changing tactic implementations for Rocq compatibility.
+
+## Test Policy
+
+- Executable passing tests belong in `Paco/TacticSmoke.lean`, which is imported
+  by `Paco.lean`.
+- Expected-failing compatibility cases stay documented here until the milestone
+  that implements them starts.
+- When a milestone implements one behavior, move its case from this file into
+  `Paco/TacticSmoke.lean` or another imported smoke-test module.
+- Keep every test focused on a user-visible tactic behavior. Do not test private
+  helper names unless they become part of the Lean compatibility surface.
+
+## Already Executable
+
+These are already covered by `Paco/TacticSmoke.lean` and should not be
+reimplemented:
+
+| Area | Smoke theorem |
+|---|---|
+| `pfold` | `smoke_pfold_seq` |
+| `punfold H` with explicit monotonicity | `smoke_punfold_seq` |
+| `pdestruct H` broad behavior | `smoke_pdestruct_seq` |
+| `pinversion H` current behavior | `smoke_pinversion_seq` |
+| `pmult` | `smoke_pmult` |
+| `pcofix CIH with r` | `smoke_pcofix_with` |
+| `pcofix CIH using lem with r` | `smoke_pcofix_using` |
+| `pcofix2 CIH using lem with r` | `smoke_pcofix2_using` |
+| `gfinal` | `smoke_gfinal` |
+| `gmonauto` for companion compatibility | `smoke_gmonauto_cpn_wcompat` |
+| `ginit` plus `gstep` | `smoke_ginit_gstep` |
+| `gunfoldbot H` | `smoke_gunfoldbot` |
+| `gcofix CIH with r` | `smoke_gcofix_with` |
+| `gcofix CIH using lem with r` | `smoke_gcofix_using` |
+| `gcofix2 CIH using lem with r` | `smoke_gcofix2_using` |
+
+## Planned Compatibility Cases
+
+| Case | Rocq behavior | Current Lean status | Target milestone |
+|---|---|---|---|
+| C1-PCLR-01 | `pclearbot` rewrites hypotheses containing `botN` through the targeted `pclearbotH` path. | Partial: current `simp_all` works for simple examples. | C3 |
+| C1-PCLR-02 | `pclearbot` repeats cleanup across multiple hypotheses and nested disjunctions. | Partial. | C3 |
+| C1-PDEST-01 | `pdestruct H` unfolds, destructs, and clears bottom branches. | Partial: broad behavior smoke-tested. | C3 |
+| C1-PINV-01 | `pinversion H` uses inversion-like behavior, not just case splitting. | Partial: currently aliases `pdestruct`. | C3 |
+| C1-REV-01 | `pfold_reverse`/`pstep_reverse` select the right `pacoN_unfold` from the target shape. | Partial: tactic exists, no focused smoke test. | C3 |
+| C1-REV-02 | `punfold_reverse H` selects the right `pacoN_fold` from the hypothesis shape. | Partial: tactic exists, no focused smoke test. | C3 |
+| C1-PCOFIX-01 | Generic `pcofix CIH using lem with r` infers arity from `lem`. | Partial: Lean applies `lem` directly. | C4 |
+| C1-PCOFIX-02 | `pcofix` generalizes and reverts context around the coinduction setup. | Missing. | C4 |
+| C1-PCOFIX-03 | Generated `paco_postN` cleanup produces a usable CIH after `pcofixN`. | Missing. | C4 |
+| C1-GPAC-01 | `ginit`, `gstep`, `gfinal`, `gbase`, `gclo`, `grclo`, `gupaco`, and `gpaco` dispatch from Rocq-style target context. | Partial: direct dispatch exists. | C5 |
+| C1-GUCL-01 | `guclo H` applies closure evidence and solves standard Paco side goals. | Partial. | C5/C6 |
+| C1-GCOFIX-01 | `gcofix CIH with r` detects explicit `@gpacoN ... gf` targets and routes through `pcofix`. | Partial: direct Lean cofix exists. | C5 |
+| C1-GCOFIX-02 | `gcofix_old CIH with r` fallback handles non-explicit `gpacoN` target shapes. | Missing. | C5 |
+| C1-HINT-01 | `punfold H` closes monotonicity side goals like Rocq `eauto with paco`. | Partial: current tests provide explicit `hmon`. | C6 |
+| C1-HINT-02 | `ginit`/`gunfoldbot` close standard compatibility side goals like Rocq `eauto with paco`. | Partial: covered for `cpn2_wcompat`, not fully inventoried. | C6 |
+
+## Case Sketches
+
+These sketches are intentionally not executable yet. They describe the proof
+shape to move into smoke tests when each milestone starts.
+
+### C1-PCLR-01
+
+```lean
+-- Goal: after `pclearbot`, a hypothesis using `upaco2 gf Bot2` should be
+-- usable as the corresponding closed Paco hypothesis, matching Rocq
+-- `pclearbotH`.
+example (h : upaco2 Examples.SeqStep Bot2 s t) : True := by
+  pclearbot
+  -- Expected: bottom branches are gone or impossible without manual cleanup.
+```
+
+### C1-PINV-01
+
+```lean
+-- Goal: `pinversion h` should expose impossible constructor cases or equalities
+-- when Rocq `inversion` would.
+example (h : Examples.seq Examples.Stream.snil (Examples.Stream.scons n s)) :
+    False := by
+  have hmon : Monotone2 Examples.SeqStep := Examples.seqStep_mon
+  pinversion h
+```
+
+### C1-REV-01 and C1-REV-02
+
+```lean
+-- Goal: reverse tactics select arity 2 from the goal/hypothesis shape.
+example :
+    Examples.SeqStep (upaco2 Examples.SeqStep Examples.seq) s t := by
+  pfold_reverse
+
+example (h : Examples.SeqStep (upaco2 Examples.SeqStep Bot2) s t) :
+    True := by
+  punfold_reverse h
+```
+
+### C1-PCOFIX-01 and C1-PCOFIX-02
+
+```lean
+-- Goal: generic `pcofix` should behave like Rocq's arity-inference wrapper and
+-- preserve/rebuild the local context so the generated CIH is usable.
+example (P : Rel2 (fun _ : Examples.Stream => Examples.Stream))
+    (hP : P <2= Examples.seq) : P <2= Examples.seq := by
+  pcofix CIH using Paco.paco2_acc with r
+  -- Expected: context and CIH shape match the Rocq proof pattern.
+```
+
+### C1-GCOFIX-02
+
+```lean
+-- Goal: if a translated script depends on Rocq `gcofix_old`, Lean should accept
+-- the same target shape or document that no fallback is needed.
+example :
+    LeTrans2 ExampleUpto.PrefixC
+      (gupaco2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen)) := by
+  gcofix CIH
+  -- Expected: fallback target detection works without manually supplying
+  -- `gpaco2_cofix`.
+```
+
+### C1-HINT-01
+
+```lean
+-- Goal: `punfold` should solve the same monotonicity side goals that Rocq solves
+-- with `eauto with paco`, when those facts are derivable from standard Paco
+-- hints.
+example (h : Examples.seq Examples.Stream.snil Examples.Stream.snil) :
+    True := by
+  punfold h
+  trivial
+```
