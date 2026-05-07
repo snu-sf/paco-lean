@@ -11,17 +11,17 @@ tutorial and example validation files. The shipped Lean modules build without
 
 | Rocq source | Lean target |
 |---|---|
-| `paconotation.v`, `paconotation_internal.v` | `paco/paconotation.lean` |
-| `paco_internal.v` | `paco/paco.lean` |
-| `paco0.v` ... `paco14.v` | `paco/paco0.lean` ... `paco/paco14.lean` |
-| `pacoall.v` | `paco/pacoall.lean` |
-| `pacotac.v`, `pacotac_internal.v` | `paco/pacotac.lean` |
-| `gpaco0.v` ... `gpaco14.v` | `paco/gpaco0.lean` ... `paco/gpaco14.lean` |
-| `gpacoall.v` | `paco/gpacoall.lean` |
-| `gpacotac.v` | `paco/gpacotac.lean` |
-| `tutorial.v` | `paco/tutorial.lean` |
-| `example_upto.v` | `paco/example_upto.lean` |
-| `examples.v` | `paco/examples.lean` |
+| `paconotation.v`, `paconotation_internal.v` | `src/Paco/paconotation.lean` |
+| `paco_internal.v` | `src/Paco/paco.lean` |
+| `paco0.v` ... `paco14.v` | `src/Paco/paco0.lean` ... `src/Paco/paco14.lean` |
+| `pacoall.v` | `src/Paco/pacoall.lean` |
+| `pacotac.v`, `pacotac_internal.v` | `src/Paco/pacotac.lean` |
+| `gpaco0.v` ... `gpaco14.v` | `src/Paco/gpaco0.lean` ... `src/Paco/gpaco14.lean` |
+| `gpacoall.v` | `src/Paco/gpacoall.lean` |
+| `gpacotac.v` | `src/Paco/gpacotac.lean` |
+| `tutorial.v` | `src/Paco/tutorial.lean` |
+| `example_upto.v` | `src/Paco/example_upto.lean` |
+| `examples.v` | `src/Paco/examples.lean` |
 | `metasrc/*` | `metasrc/*` |
 
 ## API Shape
@@ -44,7 +44,7 @@ up old proofs with new ones. Lean-specific type names are capitalized.
 | `compatibleN`, `wcompatibleN`, `cpnN` | same names for `N = 0..14` |
 | `wrespectfulN`, `prespectfulN`, `grespectfulN` | same names for `N = 0..14` |
 
-The main Lean module `paco.lean` imports the completed library surface:
+The main Lean module `src/Paco.lean` imports the completed library surface:
 notation, Paco arities, Gpaco arities, tactics, tutorial, and examples.
 
 ## Tactic Map
@@ -115,7 +115,7 @@ companion/uclo use, and the all-arity tactic wrappers.
 
 - Lean does not currently use a native `CoInductive` declaration to mirror the
   tutorial. The tutorial uses coalgebraic functions and state machines instead.
-- `paco/examples.lean` uses an inductive finite `Stream`. The long `seq`/`gseq`
+- `src/Paco/examples.lean` uses an inductive finite `Stream`. The long `seq`/`gseq`
   theorem chain is proved through `eraseZeros`, a finite normalization that
   replaces Rocq's coinductive infinite-zero case split.
 - Rocq's overloaded numeric notation is split in Lean. Relation inclusion keeps

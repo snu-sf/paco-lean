@@ -16,9 +16,9 @@ Status: completed for the first pass on 2026-05-06.
 
 Reviewed Lean files:
 
-- `paco/pacotac.lean`
-- `paco/gpacotac.lean`
-- `paco/tactic_smoke.lean`
+- `src/Paco/pacotac.lean`
+- `src/Paco/gpacotac.lean`
+- `src/Paco/tactic_smoke.lean`
 
 Compared Rocq files:
 
@@ -86,7 +86,7 @@ Decision: keep generated direct dispatch as the Lean compatibility mechanism
 for arities `0..14`. This covers the user-visible theorem-selection role of
 Rocq `paco_class` for the generated library surface, while avoiding an internal
 typeclass layer that would be harder to debug and currently adds no needed
-extension point. `paco/tactic_smoke.lean` now has arity-`0` and arity-`1`
+extension point. `src/Paco/tactic_smoke.lean` now has arity-`0` and arity-`1`
 selection tests for `pfold`, `punfold`, `pmult`, and default `pcofix`; existing
 example smoke tests continue to cover arity `2`.
 
@@ -205,12 +205,12 @@ Status: done for representative scripts from `tutorial.v`, `examples.v`, and
   `example_upto.v` as literally as Lean allows.
 - Prefer adapting tactics over rewriting proofs when a Rocq tactic feature is
   clearly responsible for the gap.
-- Keep `paco/tactic_smoke.lean` as the executable compatibility reference.
+- Keep `src/Paco/tactic_smoke.lean` as the executable compatibility reference.
 - Final validation for this track:
 
 ```sh
 lake build
-rg -n "\bsorry\b|\badmit\b|\baxiom\b|unsafe" paco paco.lean
+rg -n "\bsorry\b|\badmit\b|\baxiom\b|unsafe" src/Paco src/Paco.lean
 git diff --check
 ```
 

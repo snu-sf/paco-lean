@@ -5,18 +5,18 @@ changing tactic implementations for Rocq compatibility.
 
 ## Test Policy
 
-- Executable passing tests belong in `paco/tactic_smoke.lean`, which is imported
-  by `paco.lean`.
+- Executable passing tests belong in `src/Paco/tactic_smoke.lean`, which is imported
+  by `src/Paco.lean`.
 - Expected-failing compatibility cases stay documented here until the milestone
   that implements them starts.
 - When a milestone implements one behavior, move its case from this file into
-  `paco/tactic_smoke.lean` or another imported smoke-test module.
+  `src/Paco/tactic_smoke.lean` or another imported smoke-test module.
 - Keep every test focused on a user-visible tactic behavior. Do not test private
   helper names unless they become part of the Lean compatibility surface.
 
 ## Already Executable
 
-These are already covered by `paco/tactic_smoke.lean` and should not be
+These are already covered by `src/Paco/tactic_smoke.lean` and should not be
 reimplemented:
 
 | Area | Smoke theorem |
@@ -82,7 +82,7 @@ tests:
 
 | Rocq shape | Lean executable coverage |
 |---|---|
-| `pcofix CIH; intros; pfold` | `smoke_pcofix_with`, `smoke_pcofix_after_intro`, `paco/tutorial.lean`, `paco/examples.lean` |
+| `pcofix CIH; intros; pfold` | `smoke_pcofix_with`, `smoke_pcofix_after_intro`, `src/Paco/tutorial.lean`, `src/Paco/examples.lean` |
 | `punfold H; ...; pclearbot` | `smoke_punfold_seq_paco_hint`, `smoke_pclearbot_upaco2`, `smoke_pclearbot_nested`, `smoke_pclearbot_multiple` |
 | `pdestruct H` and `pinversion H` | `smoke_pdestruct_seq`, `smoke_pinversion_seq`, `smoke_pinversion_index` |
 | `pmult; apply ...` | `smoke_pmult`, plus the tutorial/example validation build |

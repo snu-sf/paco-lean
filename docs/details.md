@@ -5,17 +5,17 @@ proof-handoff documents. It is the place to look when maintaining the port.
 
 ## Library Layout
 
-- `paco/paconotation.lean` defines relation families, relation operations, sigma
+- `src/Paco/paconotation.lean` defines relation families, relation operations, sigma
   encodings, and curry/uncurry helpers.
-- `paco/paco.lean` is the unary fixed-point core.
-- `paco/paco0.lean`, `paco/paco1.lean`, and `paco/paco2.lean` are hand-shaped
+- `src/Paco/paco.lean` is the unary fixed-point core.
+- `src/Paco/paco0.lean`, `src/Paco/paco1.lean`, and `src/Paco/paco2.lean` are hand-shaped
   base arities.
-- `paco/paco3.lean` through `paco/paco14.lean` are generated from `metasrc`.
-- `paco/gpaco2.lean` is the trusted generalized-Paco proof template.
-- `paco/gpaco0.lean`, `paco/gpaco1.lean`, and `paco/gpaco3.lean` through
-  `paco/gpaco14.lean` follow the arity-specific Gpaco surface.
-- `paco/pacotac.lean` and `paco/gpacotac.lean` provide the tactic wrappers.
-- `paco/tutorial.lean`, `paco/example_upto.lean`, and `paco/examples.lean` are
+- `src/Paco/paco3.lean` through `src/Paco/paco14.lean` are generated from `metasrc`.
+- `src/Paco/gpaco2.lean` is the trusted generalized-Paco proof template.
+- `src/Paco/gpaco0.lean`, `src/Paco/gpaco1.lean`, and `src/Paco/gpaco3.lean` through
+  `src/Paco/gpaco14.lean` follow the arity-specific Gpaco surface.
+- `src/Paco/pacotac.lean` and `src/Paco/gpacotac.lean` provide the tactic wrappers.
+- `src/Paco/tutorial.lean`, `src/Paco/example_upto.lean`, and `src/Paco/examples.lean` are
   validation ports.
 
 ## Arity Strategy
@@ -36,7 +36,7 @@ relation notation such as `<3=`.
 
 ## Gpaco Proof Structure
 
-`paco/gpaco2.lean` is the proof guide for all generalized Paco arities. The
+`src/Paco/gpaco2.lean` is the proof guide for all generalized Paco arities. The
 important dependency order is:
 
 1. `rcloN` closure basics:
@@ -116,7 +116,7 @@ pedagogical contrasts, while the Lean file focuses on the Paco-based proofs.
 
 ## Example Encoding
 
-`paco/examples.lean` uses a finite inductive `Stream`, so infinite zero streams
+`src/Paco/examples.lean` uses a finite inductive `Stream`, so infinite zero streams
 cannot exist as ordinary values. The consequences are:
 
 - `infzeros` is still defined with Paco, but it is empty for finite streams.
@@ -133,9 +133,9 @@ Before claiming a porting checkpoint is complete:
 
 ```sh
 lake build
-rg -n "\bsorry\b|\badmit\b|\baxiom\b|unsafe" paco paco.lean
+rg -n "\bsorry\b|\badmit\b|\baxiom\b|unsafe" src/Paco src/Paco.lean
 git diff --check
 ```
 
 The placeholder scan should return no matches. `lake build` should build the
-main `paco` target.
+main `Paco` target.

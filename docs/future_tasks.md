@@ -24,7 +24,7 @@ new compatibility track started.
 
 ### Milestone 2: Tactic Smoke Tests
 
-- Status: implemented in `paco/tactic_smoke.lean`.
+- Status: implemented in `src/Paco/tactic_smoke.lean`.
 - Add focused tests for current Rocq-like tactic workflows before changing the
   tactics.
 - Cover common `pfold`/`punfold`/`pmult` and `ginit`/`gstep`/`gfinal` flows.

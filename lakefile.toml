@@ -1,6 +1,7 @@
 name = "paco"
 version = "0.1.0"
-defaultTargets = ["paco"]
+defaultTargets = ["Paco"]
 
 [[lean_lib]]
-name = "paco"
+name = "Paco"
+srcDir = "src"

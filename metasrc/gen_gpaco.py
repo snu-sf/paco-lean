@@ -122,17 +122,17 @@ def expand_placeholders(src: str, n: int) -> str:
 
 def gen(n: int, template_path: Path | None = None) -> str:
     if n == 2:
-        raise ValueError("arity 2 is hand-written in paco/gpaco2.lean")
+        raise ValueError("arity 2 is hand-written in src/Paco/gpaco2.lean")
     if n < 0:
         raise ValueError("arity must be nonnegative")
 
     root = Path(__file__).resolve().parents[1]
-    template = template_path or root / "paco" / "gpaco2.lean"
+    template = template_path or root / "src" / "Paco" / "gpaco2.lean"
     src = template.read_text()
 
     src = src.replace(
-        "import paco.paco2",
-        f"import paco.paco{n}\n\nset_option linter.unusedVariables false",
+        "import Paco.paco2",
+        f"import Paco.paco{n}\n\nset_option linter.unusedVariables false",
     )
     universe_line = "" if n == 0 else f"universe {' '.join(f'u{i}' for i in range(n))}"
     src = src.replace("universe u v", universe_line)

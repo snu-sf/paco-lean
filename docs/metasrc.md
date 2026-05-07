@@ -14,11 +14,11 @@ generator usage guide.
 | `leanlib.py` | shared arity model, binder generation, notation helpers |
 | `gen_notation.py` | generates notation and relation helper families |
 | `gen_paco.py` | generates proved Paco modules for arities `3..14` |
-| `gen_gpaco.py` | generates Gpaco modules from `paco/gpaco2.lean` for arities other than `2` |
+| `gen_gpaco.py` | generates Gpaco modules from `src/Paco/gpaco2.lean` for arities other than `2` |
 | `gen_all.py` | generates `pacoall.lean` and `gpacoall.lean` imports |
 
-The hand-written base modules are `paco.paco`, `paco.paco0`, `paco.paco1`,
-`paco.paco2`, and `paco.gpaco2`. The checked tree currently includes
+The hand-written base modules are `Paco.paco`, `Paco.paco0`, `Paco.paco1`,
+`Paco.paco2`, and `Paco.gpaco2`. The checked tree currently includes
 `gpaco0`, `gpaco1`, and `gpaco3..gpaco14` as generated/template-derived
 modules.
 
@@ -27,11 +27,11 @@ modules.
 From `paco-lean/metasrc`:
 
 ```sh
-python3 gen_paco.py 3 --out ../paco/paco3.lean
-python3 gen_gpaco.py 3 --out ../paco/gpaco3.lean
-python3 gen_gpaco.py 0 --out ../paco/gpaco0.lean
-python3 gen_all.py 14 --kind paco --out ../paco/pacoall.lean
-python3 gen_all.py 14 --kind gpaco --out ../paco/gpacoall.lean
+python3 gen_paco.py 3 --out ../src/Paco/paco3.lean
+python3 gen_gpaco.py 3 --out ../src/Paco/gpaco3.lean
+python3 gen_gpaco.py 0 --out ../src/Paco/gpaco0.lean
+python3 gen_all.py 14 --kind paco --out ../src/Paco/pacoall.lean
+python3 gen_all.py 14 --kind gpaco --out ../src/Paco/gpacoall.lean
 ```
 
 `gen_paco.py` handles arities `>= 3`; lower Paco arities are hand-shaped.
@@ -51,13 +51,13 @@ tmp=$(mktemp -d /tmp/paco-lean-gencheck.XXXXXX)
 cp -a ../. "$tmp"
 cd "$tmp"
 for n in $(seq 3 14); do
-  python3 metasrc/gen_paco.py "$n" --out "paco/paco${n}.lean"
-  python3 metasrc/gen_gpaco.py "$n" --out "paco/gpaco${n}.lean"
+  python3 metasrc/gen_paco.py "$n" --out "src/Paco/paco${n}.lean"
+  python3 metasrc/gen_gpaco.py "$n" --out "src/Paco/gpaco${n}.lean"
 done
-python3 metasrc/gen_gpaco.py 0 --out paco/gpaco0.lean
-python3 metasrc/gen_gpaco.py 1 --out paco/gpaco1.lean
-python3 metasrc/gen_all.py 14 --kind paco --out paco/pacoall.lean
-python3 metasrc/gen_all.py 14 --kind gpaco --out paco/gpacoall.lean
+python3 metasrc/gen_gpaco.py 0 --out src/Paco/gpaco0.lean
+python3 metasrc/gen_gpaco.py 1 --out src/Paco/gpaco1.lean
+python3 metasrc/gen_all.py 14 --kind paco --out src/Paco/pacoall.lean
+python3 metasrc/gen_all.py 14 --kind gpaco --out src/Paco/gpacoall.lean
 lake build
 ```
 

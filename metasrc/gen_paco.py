@@ -26,7 +26,7 @@ def gen(n: int) -> str:
     id_le = f"fun {intro_args} h => h"
     lines: list[str] = []
     lines.append(header())
-    lines.append("import paco.paco\n")
+    lines.append("import Paco.paco\n")
     lines.append("set_option linter.unusedVariables false\n")
     lines.append(f"universe {a.universes}\n")
     lines.append("namespace Paco\n")
