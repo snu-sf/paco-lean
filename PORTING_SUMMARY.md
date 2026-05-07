@@ -81,11 +81,11 @@ tagged with `@[paco]`, the Lean replacement for Rocq's user-extensible
 `HintDb paco`. `gmonauto` extends that with generated `gpacoN_def_mon` and
 companion-compatibility lemmas for gpaco setup.
 
-For the current Rocq-compatibility tactic track, see
-`TACTIC_IMPROVEMENT_PLAN.md` and `TACTIC_COMPATIBILITY_MATRIX.md`. Those files
-distinguish already implemented wrappers from remaining Rocq helper roles such
-as full `paco_preN`/`paco_postN` sigma packaging, gpaco closure-script
-validation, and full `eauto with paco` behavior.
+For the Rocq-compatibility tactic pass, see `TACTIC_IMPROVEMENT_PLAN.md` and
+`TACTIC_COMPATIBILITY_MATRIX.md`. Those files distinguish implemented wrappers
+from deliberately partial helper roles such as full `paco_preN`/`paco_postN`
+sigma packaging, direct tests for rarely used gpaco closure wrappers, and
+constructor-style `eauto with paco` behavior.
 
 The current theorem-selection decision is to keep generated direct dispatch as
 the Lean replacement for Rocq `paco_class` on arities `0..14`.

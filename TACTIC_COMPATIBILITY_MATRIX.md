@@ -59,13 +59,13 @@ outside that surface.
 |---|---|---|
 | `paco_class`, `pacoacc`, `pacomult`, `pacofold`, `pacounfold` | intentionally replaced by direct dispatch for arities `0..14` | Revisit only if a later proof needs extension beyond generated arities. |
 | `HintDb paco`, `eauto with paco` | partial replacement | C6 adds `[paco]` hints plus generated monotonicity/compatibility side-goal automation; constructor-style proof search remains explicit. |
-| `under_forall` | covered for Paco public tactics | C3 covers `pfold`, `pstep`, `pmult`, `pfold_reverse`, and `pstep_reverse`; gpaco tactics are tracked in C5. |
+| `under_forall` | covered for Paco public tactics | C3 covers `pfold`, `pstep`, `pmult`, `pfold_reverse`, and `pstep_reverse`; C5 covers the gpaco surface tactics. |
 | `_paco_mark`, `_paco_foo` | intentionally replaced for current public behavior | C4 uses Lean elaborator state instead of marker hypotheses. |
-| `paco_ex`, `paco_and` | partial replacement | Existing local context is reverted/restored; full Rocq sigma packaging is deferred to C7 validation if needed. |
+| `paco_ex`, `paco_and` | partial replacement | Existing local context is reverted/restored; full Rocq sigma packaging remains a future-script edge case. |
 | `paco_generalize_hyp`, `paco_destruct_hyp`, `paco_revert_hyp` | partial replacement | C4 covers the user-visible existing-local cofix behavior. |
 | `paco_pre0` ... `paco_pre14` | partial replacement | C4 wrapper works for direct and introduced-local smoke tests; not a literal generated pre tactic. |
 | `paco_post0` ... `paco_post14` | partial replacement | C4 restores original local names after applying the accumulation lemma. |
-| `paco_post_matchN`, `paco_post_simpN`, `paco_simp_hypN` | partial replacement | Usable CIH is smoke-tested for arity 2; broader Rocq cleanup remains a validation risk. |
+| `paco_post_matchN`, `paco_post_simpN`, `paco_simp_hypN` | partial replacement | Usable CIH is smoke-tested for arity 2; broader Rocq cleanup remains an unported edge case. |
 | generic Rocq `pcofix` arity inference from `lem` type | partial | Lean generic `using` form applies `lem` through C4 context wrapping; tested for arity 2. |
 | `pclearbotH H` | replaced by stronger public `pclearbot` simplification | No separate Lean helper exposed. |
 | Rocq `pinversion H` | covered by public `pinversion` | Implemented as unfold/cases/substitution cleanup. |

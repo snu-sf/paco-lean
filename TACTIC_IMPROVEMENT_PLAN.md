@@ -230,7 +230,7 @@ validation files do not exercise `gclo`, `grclo`, `gupaco`, `gpaco`, or
 `glecpn` directly; those wrappers stay documented as direct-dispatch tactics
 that should receive focused tests if later group scripts use them.
 
-## Deferred Until Compatibility Is Done
+## Deferred Beyond This Compatibility Pass
 
 - Lean-preferred alternative syntax.
 - Parser aliases whose only value is Lean style.

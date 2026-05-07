@@ -66,8 +66,8 @@ reimplemented:
 | C1-REV-02 | `punfold_reverse H` selects the right `pacoN_fold` from the hypothesis shape. | Covered by C3 smoke tests. | Done C3 |
 | C1-PCOFIX-01 | Generic `pcofix CIH using lem with r` infers arity from `lem`. | Covered for direct goals and introduced-local arity-2 goals by applying `lem` through the C4 context wrapper. | Done C4 |
 | C1-PCOFIX-02 | `pcofix` generalizes and reverts context around the coinduction setup. | Covered for existing local context by the C4 Lean elaborator wrapper. | Done C4 |
-| C1-PCOFIX-03 | Generated `paco_postN` cleanup produces a usable CIH after `pcofixN`. | Covered for introduced arity-2 locals; full Rocq sigma-packaging remains a C7 validation risk. | Done C4 |
-| C1-GPAC-01 | `ginit`, `gstep`, `gfinal`, `gbase`, `gclo`, `grclo`, `gupaco`, and `gpaco` dispatch from Rocq-style target context. | Covered for direct dispatch and C5 surface-`forall` behavior; more example-driven shapes can be added in C7. | Done C5 |
+| C1-PCOFIX-03 | Generated `paco_postN` cleanup produces a usable CIH after `pcofixN`. | Covered for introduced arity-2 locals; full Rocq sigma-packaging remains an unported edge case. | Done C4 |
+| C1-GPAC-01 | `ginit`, `gstep`, `gfinal`, `gbase`, `gclo`, `grclo`, `gupaco`, and `gpaco` dispatch from Rocq-style target context. | Covered for direct dispatch and C5 surface-`forall` behavior; add example-driven shapes only if future scripts use them. | Done C5 |
 | C1-GUCL-01 | `guclo H` applies closure evidence and solves standard Paco side goals. | Covered by C6 smoke test. | Done C6 |
 | C1-GCOFIX-01 | `gcofix CIH with r` detects explicit `@gpacoN ... gf` targets and routes through `pcofix`. | Covered by direct Lean dispatch and existing smoke tests. | Done C5 |
 | C1-GCOFIX-02 | `gcofix_old CIH with r` fallback handles non-explicit `gpacoN` target shapes. | Covered as a Lean compatibility alias for current `gcofix` dispatch. | Done C5 |
@@ -89,10 +89,11 @@ tests:
 | `gcofix CIH; ...; gbase; gstep` | `ExampleUpto.prefixC_spec`, `smoke_gcofix_with`, `smoke_gcofix_old_with`, `smoke_gcofix_using` |
 | `ginit; ...; guclo prefixC_spec` | `ExampleUpto.sim_concat`, `smoke_guclo_paco_hint` |
 
-## Case Sketches
+## Legacy Case Sketches
 
-These sketches are intentionally not executable yet. They describe the proof
-shape to move into smoke tests when each milestone starts.
+These sketches were the original C1 planning notes. The executable coverage
+added during C2-C7 is listed above; keep these only as compact reminders of the
+Rocq proof shapes that motivated the smoke tests.
 
 ### C1-PCLR-01
 

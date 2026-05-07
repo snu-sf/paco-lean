@@ -4,9 +4,10 @@ The core port is complete for the current parity target: Paco and generalized
 Paco arities `0..14`, tactics, tutorial validation, and both example files.
 This file tracks tasks that are intentionally outside that completed core.
 
-The active tactic work has moved from ergonomics to Rocq compatibility. Follow
-`TACTIC_IMPROVEMENT_PLAN.md` and `TACTIC_COMPATIBILITY_MATRIX.md` before
-starting unrelated generator, packaging, or coinduction experiments.
+The Rocq-compatibility tactic pass is documented in
+`TACTIC_IMPROVEMENT_PLAN.md` and `TACTIC_COMPATIBILITY_MATRIX.md`. Check those
+notes before starting unrelated generator, packaging, or coinduction
+experiments.
 
 ## Completed Stability Milestones
 
@@ -51,14 +52,14 @@ new compatibility track started.
   arity-`0..14` port; no `PacoClass`-style layer is needed yet. `gmonauto`
   was added for generated gpaco companion-compatibility side goals.
 
-## Active Tactic Compatibility Work
+## Tactic Compatibility Follow-Up
 
-- See `TACTIC_IMPROVEMENT_PLAN.md` for the current milestones.
+- See `TACTIC_IMPROVEMENT_PLAN.md` for the completed C0-C7 milestones.
 - See `TACTIC_COMPATIBILITY_MATRIX.md` for the reviewed tactic surface and the
-  missing Rocq helper roles.
-- This track can revisit `PacoClass`-style theorem selection, hint automation,
-  and context-revert plumbing because the goal is now Rocq tactic compatibility,
-  not only Lean ergonomics.
+  remaining partial Rocq helper roles.
+- Future scripts can still revisit `PacoClass`-style theorem selection, hint
+  automation, and context-revert plumbing if they expose gaps beyond the
+  representative validation files.
 
 ## Generator Maintenance
 
@@ -73,14 +74,14 @@ new compatibility track started.
 - Finish any Rocq Ltac helper behavior that translated scripts still need.
   Current Paco tactics cover `under_forall` for fold-style tactics and existing
   local-context reversion for `pcofix`; full `paco_preN` sigma packaging remains
-  a validation risk.
+  an unported edge case for future scripts that need the literal Rocq shape.
 - Add focused tests for `gclo`, `grclo`, `gupaco`, `gpaco`, and `glecpn` if
   future group scripts use those tactics directly. The original Rocq
   validation files do not exercise them directly.
 - Keep replacing Rocq hint-database behavior with focused Lean automation.
   C6 covers `[paco]` monotonicity hints plus generated `gpacoN_def_mon` and
-  `cpnN_wcompat` side goals. If C7 finds translated scripts that truly depend
-  on Rocq's constructor-style `Hint Constructors gpacoN` search, add a focused
+  `cpnN_wcompat` side goals. If later translated scripts truly depend on
+  Rocq's constructor-style `Hint Constructors gpacoN` search, add a focused
   tactic for that shape rather than broadening default `gmonauto`.
 
 ## Tests And Packaging
