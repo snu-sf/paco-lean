@@ -26,12 +26,12 @@ def main() -> None:
 
     imports: list[str]
     if args.kind == "paco":
-        imports = ["Paco.Paco0", "Paco.Paco1", "Paco.Paco2"]
-        prefix = "Paco"
+        imports = ["paco.paco0", "paco.paco1", "paco.paco2"]
+        prefix = "paco"
     else:
-        imports = ["Paco.Gpaco0", "Paco.Gpaco1", "Paco.Gpaco2"]
-        prefix = "Gpaco"
-    imports.extend(f"Paco.{prefix}{n}" for n in range(args.generated_from, args.max_arity + 1))
+        imports = ["paco.gpaco0", "paco.gpaco1", "paco.gpaco2"]
+        prefix = "gpaco"
+    imports.extend(f"paco.{prefix}{n}" for n in range(args.generated_from, args.max_arity + 1))
 
     lines = [header().rstrip()]
     for imp in imports:

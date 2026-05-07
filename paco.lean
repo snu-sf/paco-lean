@@ -1,0 +1,9 @@
+import paco.pacoall
+import paco.gpaco2
+import paco.gpacoall
+import paco.pacotac
+import paco.gpacotac
+import paco.tutorial
+import paco.example_upto
+import paco.examples
+import paco.tactic_smoke
