@@ -1,5 +1,9 @@
-import Init.Omega
-import Paco.gpacotac
+module
+
+public import Init.Omega
+public import Paco.gpacotac
+
+@[expose] public section
 
 namespace Paco
 namespace Examples

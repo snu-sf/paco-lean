@@ -1,4 +1,8 @@
-import Paco.paco2
+module
+
+public import Paco.paco2
+
+@[expose] public section
 
 universe u v
 

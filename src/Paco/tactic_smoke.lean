@@ -1,5 +1,9 @@
-import Paco.examples
-import Paco.example_upto
+module
+
+public import Paco.examples
+public import Paco.example_upto
+
+@[expose] public section
 
 namespace Paco
 namespace TacticSmoke

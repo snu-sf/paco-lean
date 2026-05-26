@@ -129,11 +129,16 @@ def gen(n: int, template_path: Path | None = None) -> str:
     root = Path(__file__).resolve().parents[1]
     template = template_path or root / "src" / "Paco" / "gpaco2.lean"
     src = template.read_text()
+    src = re.sub(r"\Amodule\s*\n\n", "", src)
+    src = src.replace("@[expose] public section\n\n", "", 1)
 
-    src = src.replace(
-        "import Paco.paco2",
-        f"import Paco.paco{n}\n\nset_option linter.unusedVariables false",
+    import_replacement = (
+        f"public import Paco.paco{n}\n\n"
+        "@[expose] public section\n\n"
+        "set_option linter.unusedVariables false"
     )
+    src = src.replace("public import Paco.paco2", import_replacement)
+    src = src.replace("import Paco.paco2", import_replacement)
     universe_line = "" if n == 0 else f"universe {' '.join(f'u{i}' for i in range(n))}"
     src = src.replace("universe u v", universe_line)
     src = src.replace("{α : Sort u} {β : α → Sort v}", implicit_types(n))
@@ -142,7 +147,7 @@ def gen(n: int, template_path: Path | None = None) -> str:
     src = replace_names(src, n)
     src = replace_endpoint_pairs(src, n)
     src = expand_placeholders(src, n)
-    return header() + src
+    return "module\n\n" + header() + src
 
 
 def main() -> None:

@@ -33,9 +33,11 @@ def main() -> None:
         prefix = "gpaco"
     imports.extend(f"Paco.{prefix}{n}" for n in range(args.generated_from, args.max_arity + 1))
 
-    lines = [header().rstrip()]
+    lines = ["module", "", header().rstrip()]
     for imp in imports:
-        lines.append(f"import {imp}")
+        lines.append(f"public import {imp}")
+    lines.append("")
+    lines.append("@[expose] public section")
     lines.append("")
     lines.append("set_option linter.unusedVariables false")
     out = "\n".join(lines) + "\n"

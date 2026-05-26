@@ -25,8 +25,10 @@ def gen(n: int) -> str:
     false_elim = f"fun {intro_args} hbot => False.elim hbot"
     id_le = f"fun {intro_args} h => h"
     lines: list[str] = []
+    lines.append("module\n")
     lines.append(header())
-    lines.append("import Paco.paco\n")
+    lines.append("public import Paco.paco\n")
+    lines.append("@[expose] public section\n")
     lines.append("set_option linter.unusedVariables false\n")
     lines.append(f"universe {a.universes}\n")
     lines.append("namespace Paco\n")
@@ -231,6 +233,6 @@ if __name__ == "__main__":
     except ValueError as err:
         raise SystemExit(str(err)) from err
     if args.out is None:
-        print(out)
+        print(out, end="")
     else:
         args.out.write_text(out)

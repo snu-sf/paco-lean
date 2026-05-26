@@ -1,4 +1,8 @@
-import Paco.pacotac
+module
+
+public import Paco.pacotac
+
+@[expose] public section
 
 namespace Paco
 namespace Tutorial

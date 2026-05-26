@@ -1,4 +1,8 @@
-import Paco.paconotation
+module
+
+public import Paco.paconotation
+
+@[expose] public section
 
 universe u
 

@@ -1,24 +1,28 @@
-import Lean
-import Paco.pacoall
+module
+
+public import Lean
+public import Paco.pacoall
+
+@[expose] public section
 
 open Lean Elab Tactic Meta
 
 namespace Paco
 
-initialize pacoHintAttr : TagAttribute ←
+public meta initialize pacoHintAttr : TagAttribute ←
   registerTagAttribute `paco
     "Paco compatibility hint used by pmonauto/gmonauto, mirroring Rocq's paco hint db"
 
-private def pacoUserLocalDecls (mvarId : MVarId) : MetaM (Array LocalDecl) := do
+private meta def pacoUserLocalDecls (mvarId : MVarId) : MetaM (Array LocalDecl) := do
   let mdecl ← mvarId.getDecl
   pure <| mdecl.lctx.foldl (init := #[]) fun acc decl =>
     if decl.isImplementationDetail then acc else acc.push decl
 
-private def pacoIntroName (name : Name) : TacticM Unit := do
+private meta def pacoIntroName (name : Name) : TacticM Unit := do
   let id : TSyntax `ident := ⟨mkIdent name⟩
   evalTactic (← `(tactic| intro $id:ident))
 
-private def pacoRunExistingContextualized (core : TSyntax `tactic) : TacticM Unit := do
+private meta def pacoRunExistingContextualized (core : TSyntax `tactic) : TacticM Unit := do
   let mvarId ← getMainGoal
   let decls ← pacoUserLocalDecls mvarId
   if decls.isEmpty then
@@ -31,7 +35,7 @@ private def pacoRunExistingContextualized (core : TSyntax `tactic) : TacticM Uni
   for name in names do
     pacoIntroName name
 
-private def pacoRunWithContextFallback (core : TSyntax `tactic) : TacticM Unit := do
+private meta def pacoRunWithContextFallback (core : TSyntax `tactic) : TacticM Unit := do
   let saved ← saveState
   try
     pacoRunExistingContextualized core
@@ -39,13 +43,13 @@ private def pacoRunWithContextFallback (core : TSyntax `tactic) : TacticM Unit :
     saved.restore
     evalTactic core
 
-def pacoNamesToHintArgs
+meta def pacoNamesToHintArgs
     (names : Array Name) : TacticM (Array (TSyntax `Lean.Parser.Tactic.SolveByElim.arg)) := do
   names.mapM fun name => do
     let id : TSyntax `ident := ⟨mkIdent name⟩
     `(Lean.Parser.Tactic.SolveByElim.arg| $id:ident)
 
-def pacoHintArgs (extra : Array Name := #[]) :
+meta def pacoHintArgs (extra : Array Name := #[]) :
     TacticM (Array (TSyntax `Lean.Parser.Tactic.SolveByElim.arg)) := do
   let env ← getEnv
   let mut registered := #[]
@@ -55,7 +59,7 @@ def pacoHintArgs (extra : Array Name := #[]) :
   registered := registered ++ Std.TreeSet.toArray (pacoHintAttr.ext.getState env)
   pacoNamesToHintArgs (extra ++ registered)
 
-def pacoHintSearch (hints : Array (TSyntax `Lean.Parser.Tactic.SolveByElim.arg)) :
+meta def pacoHintSearch (hints : Array (TSyntax `Lean.Parser.Tactic.SolveByElim.arg)) :
     TacticM (TSyntax `tactic) := do
   if hints.isEmpty then
     `(tactic| fail)

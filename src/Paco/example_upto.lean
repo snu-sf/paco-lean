@@ -1,4 +1,8 @@
-import Paco.gpacotac
+module
+
+public import Paco.gpacotac
+
+@[expose] public section
 
 namespace Paco
 namespace ExampleUpto

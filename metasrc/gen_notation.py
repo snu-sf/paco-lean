@@ -420,6 +420,10 @@ def gen_sig(lines: list[str]) -> None:
 
 def gen() -> str:
     lines: list[str] = [
+        "module",
+        "",
+        "@[expose] public section",
+        "",
         header(),
         "set_option linter.unusedVariables false",
         "",
@@ -444,7 +448,7 @@ def main() -> None:
     args = parser.parse_args()
     out = gen()
     if args.out is None:
-        print(out)
+        print(out, end="")
     else:
         args.out.write_text(out)
 

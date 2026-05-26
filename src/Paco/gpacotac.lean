@@ -1,11 +1,15 @@
-import Paco.gpacoall
-import Paco.pacotac
+module
+
+public import Paco.gpacoall
+public import Paco.pacotac
+
+@[expose] public section
 
 open Lean Elab Tactic
 
 namespace Paco
 
-private def gpacoHintNames : Array Name := #[
+private meta def gpacoHintNames : Array Name := #[
   `Paco.gpaco0_def_mon, `Paco.gpaco1_def_mon, `Paco.gpaco2_def_mon,
   `Paco.gpaco3_def_mon, `Paco.gpaco4_def_mon, `Paco.gpaco5_def_mon,
   `Paco.gpaco6_def_mon, `Paco.gpaco7_def_mon, `Paco.gpaco8_def_mon,
