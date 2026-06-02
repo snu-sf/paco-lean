@@ -358,6 +358,30 @@ theorem smoke_gcofix_with :
             | inr hbot =>
                 cases hbot)
 
+theorem smoke_gcofix_for :
+    LeTrans2 ExampleUpto.PrefixC
+      (gupaco2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen)) := by
+  intro r
+  have hmon : Monotone2 ExampleUpto.SimGen := ExampleUpto.simGen_mon
+  gcofix CIH with rr for ExampleUpto.PrefixC r
+  intro sl sr h
+  cases h with
+  | intro rel0 rel1 =>
+      punfold rel0
+      cases rel0 with
+      | nil =>
+          gbase
+          exact rel1
+      | cons n rel =>
+          gstep
+          exact ExampleUpto.SimGen.cons n (by
+            cases rel with
+            | inl rel =>
+                gbase
+                exact CIH _ _ (ExampleUpto.PrefixC.intro rel rel1)
+            | inr hbot =>
+                cases hbot)
+
 theorem smoke_gcofix_old_with :
     LeTrans2 ExampleUpto.PrefixC
       (gupaco2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen)) := by
@@ -388,6 +412,32 @@ theorem smoke_gcofix_using :
   intro r
   have hmon : Monotone2 ExampleUpto.SimGen := ExampleUpto.simGen_mon
   gcofix CIH using Paco.gpaco2_cofix with rr
+  intro sl sr h
+  cases h with
+  | intro rel0 rel1 =>
+      punfold rel0
+      cases rel0 with
+      | nil =>
+          gbase
+          exact rel1
+      | cons n rel =>
+          gstep
+          exact ExampleUpto.SimGen.cons n (by
+            cases rel with
+            | inl rel =>
+                gbase
+                exact CIH _ _ (ExampleUpto.PrefixC.intro rel rel1)
+            | inr hbot =>
+                cases hbot)
+
+theorem smoke_gcofix_using_instantiated :
+    LeTrans2 ExampleUpto.PrefixC
+      (gupaco2 ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen)) := by
+  intro r
+  have hmon : Monotone2 ExampleUpto.SimGen := ExampleUpto.simGen_mon
+  gcofix CIH using
+    (Paco.gpaco2_cofix ExampleUpto.SimGen (cpn2 ExampleUpto.SimGen)
+      hmon r r (ExampleUpto.PrefixC r)) with rr
   intro sl sr h
   cases h with
   | intro rel0 rel1 =>

@@ -266,21 +266,36 @@ macro "glecpn" : tactic =>
     | apply Paco.cpn0_uclo <;> try pmonauto)
 
 syntax "_paco_gcofix_using " term " with " ident " as " ident : tactic
+private meta def pacoGcofixIntro
+    (goal : MVarId) (rest : List MVarId) (rr cih : TSyntax `ident) : TacticM Unit := do
+  setGoals [goal]
+  evalTactic (← `(tactic| intro $rr _ $cih))
+  let bodyGoals ← getGoals
+  setGoals (bodyGoals ++ rest)
+
+private meta def pacoGcofixFinish
+    (goals : List MVarId) (rr cih : TSyntax `ident) : TacticM Unit := do
+  match goals with
+  | [] =>
+      throwError "gcofix expected a coinduction body"
+  | bodyGoal :: [] =>
+      pacoGcofixIntro bodyGoal [] rr cih
+  | gfGoal :: bodyGoal :: rest =>
+      let saved ← saveState
+      try
+        setGoals [gfGoal]
+        evalTactic (← `(tactic| pmonauto))
+        unless (← getGoals).isEmpty do
+          throwError "gcofix monotonicity side goal was not solved"
+        pacoGcofixIntro bodyGoal rest rr cih
+      catch _ =>
+        saved.restore
+        pacoGcofixIntro gfGoal (bodyGoal :: rest) rr cih
+
 elab_rules : tactic
   | `(tactic| _paco_gcofix_using $lem:term with $rr:ident as $cih:ident) => do
       evalTactic (← `(tactic| apply $lem))
-      match (← getGoals) with
-      | gfGoal :: obgGoal :: rest =>
-          setGoals [gfGoal]
-          evalTactic (← `(tactic| pmonauto))
-          unless (← getGoals).isEmpty do
-            throwError "gcofix monotonicity side goal was not solved"
-          setGoals [obgGoal]
-          evalTactic (← `(tactic| intro $rr _ $cih))
-          let bodyGoals ← getGoals
-          setGoals (bodyGoals ++ rest)
-      | _ =>
-          throwError "gcofix expected a monotonicity goal and a coinduction body"
+      pacoGcofixFinish (← getGoals) rr cih
 
 syntax "gcofix14 " ident : tactic
 macro_rules
@@ -548,6 +563,32 @@ macro_rules
         | gcofix2 $cih with $rr
         | gcofix1 $cih with $rr
         | gcofix0 $cih with $rr)
+
+syntax "gcofix " ident " with " ident " for " term : tactic
+macro_rules
+  | `(tactic| gcofix $cih:ident with $rr:ident for $rel:term) =>
+      `(tactic|
+        first
+        | _paco_gcofix_using (Paco.gpaco14_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco13_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco12_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco11_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco10_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco9_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco8_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco7_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco6_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco5_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco4_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco3_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco2_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco1_cofix (l := $rel)) with $rr as $cih
+        | _paco_gcofix_using (Paco.gpaco0_cofix (l := $rel)) with $rr as $cih)
+
+syntax "gcofix " ident " for " term : tactic
+macro_rules
+  | `(tactic| gcofix $cih:ident for $rel:term) =>
+      `(tactic| gcofix $cih with r for $rel)
 
 syntax "gcofix " ident " using " term " with " ident : tactic
 macro_rules
