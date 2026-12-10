@@ -110,7 +110,8 @@ theorem seqP_cons {n₁ n₂ : Nat} {s₁ s₂ : Stream}
       · simpa [shead, scons] using hhead
       · cases htail with
         | inl hp =>
-            simpa [seqP, stail_cons] using hp
+            rw [stail_cons, stail_cons] at hp
+            exact hp
         | inr hb =>
             cases hb
 

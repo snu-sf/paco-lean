@@ -11,7 +11,7 @@ inductive Stream where
   | snil
   | scons (n : Nat) (s : Stream)
 
-open Stream
+open Paco.ExampleUpto.Stream
 
 def matchStream : Stream → Stream
   | snil => snil
